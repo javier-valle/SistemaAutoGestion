@@ -2,6 +2,7 @@ package com.autogestion.dto;
 
 import com.autogestion.entity.TipoDocumento;
 import com.autogestion.util.DocumentoValidator;
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +19,7 @@ public class ClienteRequest {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(min = 2, max = 150, message = "El nombre debe tener entre 2 y 150 caracteres")
+    @SinHtml
     private String nombre;
 
     /** DNI, RUC, CE o PASAPORTE */
@@ -25,8 +27,10 @@ public class ClienteRequest {
 
     private String documento;
 
+    @SinHtml
     private String razonSocial;
 
+    @SinHtml
     private String direccion;
 
     @Pattern(regexp = "^$|^9\\d{8}$", message = "El celular debe empezar con 9 y tener 9 dígitos")

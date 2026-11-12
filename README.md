@@ -558,8 +558,48 @@ flowchart LR
 - **Roles:** ADMIN, MECANICO, ALMACENERO, RECEPCIONISTA
 - **Endpoints protegidos** por rol con `@RolesAllowed` (backend) y `ROLE_PAGES` / `ROLE_NAV` (frontend)
 - **Contraseñas** hasheadas con BCrypt, distintas por rol en demo
-- **Secretos fuera del repo:** `.env` (ver `.env.example`); JWT, claves y modo demo por variables de entorno. Consola H2 solo en desarrollo
+- **Secretos fuera del repo:** `.env` (ver `.env.example`); JWT, claves y modo demo por variables de entorno. Consola H2 apagada por defecto (solo se abre con `APP_H2_CONSOLE=true` en local)
 - **Estados tipados:** `EstadoOT`, `EstadoRecepcion`, `EstadoCotizacion` (mismo texto en BD, sin estados imposibles)
+
+### Sesiones revocables y control de propiedad (auditoría nov-2026)
+
+Estas tres correcciones salieron de revisar las cinco pruebas de seguridad del proyecto
+(autenticación, autorización, sesiones, validación de entradas e inyección SQL). El informe
+completo, con tablas de veredicto, hallazgos y antes/después, está en
+[`docs/AUDITORIA_SEGURIDAD.md`](docs/AUDITORIA_SEGURIDAD.md) y en
+[`docs/Auditoria_Seguridad_AutoGestion.pdf`](docs/Auditoria_Seguridad_AutoGestion.pdf).
+
+| Hueco encontrado | Antes | Ahora |
+|:--|:--|:--|
+| **Consentimiento del portal** | `POST /api/public/portal/registro` no usaba `@Valid`: el `consentimiento` no se evaluaba y el servicio guardaba el consentimiento como `aceptado=true` igualmente | El DTO se valida con `@Valid` y `PortalService.registrarCliente` responde `400 (campo=consentimiento)` si la casilla no viene marcada |
+| **Propiedad de la orden de trabajo** | Cualquier `MECANICO` podía cambiar el estado, finalizar o consumir repuestos en una OT asignada a otro mecánico | `cambiarEstado` y `registrarProductoUsado` reciben el usuario autenticado y su rol: si no es `ADMIN` y la OT es de otro mecánico, `403`. Las lecturas (`GET /api/ordenes-trabajo`, `/{id}`, `/{id}/productos-usados`, `/mecanico/{id}`) también se limitan a lo propio |
+| **Cierre de sesión real** | `logout()` solo borraba el token del navegador: el JWT seguía siendo válido hasta 24 h (personal) o 30 min (portal) | `POST /api/auth/logout` y `POST /api/portal/logout` suben `token_version`; el filtro JWT compara el claim `tv` y rechaza los tokens emitidos antes. El frontend llama al endpoint antes de borrar el token |
+
+Detalles de implementación:
+
+- La revocación del personal reutiliza `usuario.token_version` (`V11__usuario_token_version.sql`).
+  La del portal usa la nueva columna `cliente.token_version`
+  (`V12__cliente_token_version.sql`) y el claim `tv` del token del cliente.
+- Cerrar sesión invalida **todas** las sesiones abiertas de esa cuenta, no solo la del
+  navegador donde se pulsa "Salir". Es el comportamiento buscado: un token copiado deja de servir.
+- Los JWT emitidos **antes** de esta versión no llevan `tv` y se rechazan: cada usuario debe
+  iniciar sesión una vez después de desplegar.
+- Un mecánico ahora ve solo sus órdenes en la API; el `ADMIN` y el `RECEPCIONISTA` siguen viendo
+  el tablero completo. `@RolesAllowed` no cambió: la restricción es de propiedad, no de rol.
+
+### Endurecimiento posterior (nov-2026)
+
+Cierra los tres pendientes que la auditoría dejó abiertos.
+
+| Control | Antes | Ahora |
+|:--|:--|:--|
+| **Duración del token del personal** | 24 h fijas en `application.properties` | **8 h** por defecto, ajustables con `APP_JWT_EXPIRATION_MS`. El portal mantiene 30 min |
+| **Consola H2** | `spring.h2.console.enabled=true` y `app.h2-console=true` en el perfil por defecto | Apagada por defecto: ambas leen `APP_H2_CONSOLE` (`false`). En local se abre con `APP_H2_CONSOLE=true` |
+| **HTML en campos de texto libre** | Se escapaba al pintar, pero se guardaba tal cual | `@SinHtml` + `SinHtmlValidator` en 34 campos de 15 DTO: `<`, `>` y caracteres de control responden `400` con el campo culpable |
+
+- Acentos, `&`, saltos de línea y tabuladores siguen siendo válidos: son texto legítimo y no marcado.
+- `SinHtmlValidatorTest` cubre `<img onerror>`, `<script>`, `javascript:`, un nombre real con acentos
+  y ampersand, y comprueba que los DTO declaren la regla.
 
 ### Permisos por Rol
 
@@ -619,6 +659,7 @@ agFlashRow(tableRow)                                        
 | Método | Endpoint | Descripción |
 |:--:|:--|:--|
 | `POST` | `/api/auth/login` | Autenticación (devuelve JWT) |
+| `POST` | `/api/auth/logout` | Cierra la sesión del personal y revoca sus tokens (`204`) |
 | `POST` | `/api/clientes` | Crear cliente (valida DNI/RUC/CE/pasaporte) |
 | `GET` | `/api/clientes` | Listar clientes |
 | `GET` | `/api/clientes/buscar?q=` | Buscar paginado por documento, nombre, teléfono o email |
@@ -670,6 +711,7 @@ agFlashRow(tableRow)                                        
 | `POST` | `/api/public/portal/identificar` | Portal: documento + placa → token CLIENTE |
 | `GET` | `/api/public/portal/documento/consultar?tipo=&numero=` | Consulta pública de nombres durante el registro (con límite por IP) |
 | `GET` | `/api/public/portal/info` | Datos públicos del taller para la guía/soporte (sin datos de clientes) |
+| `POST` | `/api/portal/logout` | Cierra la sesión del portal y revoca el token del cliente (`204`) |
 | `GET` | `/api/portal/me` | Resumen del cliente logueado (solo rol CLIENTE) |
 | `PATCH` | `/api/portal/me/contacto` | El cliente actualiza su celular y correo |
 | `GET` | `/api/portal/cotizaciones` | Cotizaciones del cliente autenticado |

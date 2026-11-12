@@ -1,5 +1,6 @@
 package com.autogestion.dto;
 
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -14,6 +15,7 @@ public class ProductoRequest {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 150, message = "Nombre muy largo")
+    @SinHtml
     private String nombre;
 
     /** REPUESTO o INSUMO */

@@ -64,7 +64,7 @@ public class PortalController {
     }
 
     @PostMapping("/api/public/portal/registro")
-    public ResponseEntity<?> registrar(@RequestBody PortalRegistroRequest req, HttpServletRequest http) {
+    public ResponseEntity<?> registrar(@Valid @RequestBody PortalRegistroRequest req, HttpServletRequest http) {
         try {
             Cliente cliente = portalService.registrarCliente(req, ip(http));
             return ResponseEntity.ok(sesion(cliente));
@@ -112,6 +112,13 @@ public class PortalController {
                 empresa.getEmail(),
                 empresa.getWhatsapp(),
                 empresa.getDireccion());
+    }
+
+    /** Cierra la sesión del portal de verdad: el token actual queda revocado en el servidor. */
+    @PostMapping("/api/portal/logout")
+    public ResponseEntity<Void> cerrarSesion(Authentication auth) {
+        portalService.cerrarSesion(PortalTokenService.clienteIdDe(auth));
+        return ResponseEntity.noContent().build();
     }
 
     /** Resumen del cliente logueado. El id sale del token, nunca del request. */
@@ -213,7 +220,7 @@ public class PortalController {
 
     private Map<String, Object> sesion(Cliente c) {
         return Map.of(
-                "token", tokenService.generar(c.getId()),
+                "token", tokenService.generar(c.getId(), c.getTokenVersion()),
                 "nombre", c.nombreFiscal(),
                 "expiraEnMin", tokenService.getMinutos());
     }

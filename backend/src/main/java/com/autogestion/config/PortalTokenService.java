@@ -26,6 +26,9 @@ public class PortalTokenService {
     public static final String TIPO_CLIENTE = "CLIENTE";
     public static final String PREFIJO = "c:";
 
+    /** Versión del token del portal: sube al cerrar sesión y revoca los anteriores. */
+    public static final String TV_CLAIM = "tv";
+
     @Value("${app.jwt.secret}")
     private String jwtSecret;
 
@@ -36,12 +39,13 @@ public class PortalTokenService {
         return minutos;
     }
 
-    public String generar(Long clienteId) {
+    public String generar(Long clienteId, Integer tokenVersion) {
         SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         Date ahora = new Date();
         return Jwts.builder()
                 .subject(PREFIJO + clienteId)
                 .claim(TIPO_CLAIM, TIPO_CLIENTE)
+                .claim(TV_CLAIM, tokenVersion == null ? 0 : tokenVersion)
                 .issuedAt(ahora)
                 .expiration(new Date(ahora.getTime() + minutos * 60_000L))
                 .signWith(key)

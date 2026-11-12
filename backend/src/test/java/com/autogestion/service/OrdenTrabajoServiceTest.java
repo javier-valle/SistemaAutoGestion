@@ -71,7 +71,7 @@ class OrdenTrabajoServiceTest {
         when(productoRepository.findById(1L)).thenReturn(Optional.of(p));
         when(otProductoUsadoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        ordenTrabajoService.registrarProductoUsado(7L, new ProductoUsadoRequest(1L, 3), 99L);
+        ordenTrabajoService.registrarProductoUsado(7L, new ProductoUsadoRequest(1L, 3), 99L, true);
 
 
         verify(inventarioService, times(1)).registrarConsumoOT(7L, 1L, 3, 99L);
@@ -86,7 +86,7 @@ class OrdenTrabajoServiceTest {
         when(ordenTrabajoRepository.findById(7L)).thenReturn(Optional.of(ot));
 
         assertThrows(BusinessException.class, () ->
-                ordenTrabajoService.registrarProductoUsado(7L, new ProductoUsadoRequest(1L, 0), 99L));
+                ordenTrabajoService.registrarProductoUsado(7L, new ProductoUsadoRequest(1L, 0), 99L, true));
         verify(inventarioService, never()).registrarConsumoOT(any(), any(), any(), any());
         verify(otProductoUsadoRepository, never()).save(any());
     }
@@ -96,9 +96,35 @@ class OrdenTrabajoServiceTest {
         OrdenTrabajo ot = otAbierta();
         when(ordenTrabajoRepository.findById(7L)).thenReturn(Optional.of(ot));
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> ordenTrabajoService.cambiarEstado(7L, "VOLANDO"));
+                () -> ordenTrabajoService.cambiarEstado(7L, "VOLANDO", null, true));
         assertEquals("estado", ex.getCampo());
         verify(ordenTrabajoRepository, never()).save(any());
+    }
+
+    @Test
+    void mecanicoNoPuedeCambiarEstadoDeOtraOT() {
+        when(ordenTrabajoRepository.findById(7L)).thenReturn(Optional.of(otAbierta()));
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> ordenTrabajoService.cambiarEstado(7L, "EN_PROCESO", 99L, false));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getEstado());
+        verify(ordenTrabajoRepository, never()).save(any());
+    }
+
+    @Test
+    void mecanicoNoPuedeConsumirStockDeOtraOT() {
+        when(ordenTrabajoRepository.findById(7L)).thenReturn(Optional.of(otAbierta()));
+        assertThrows(BusinessException.class,
+                () -> ordenTrabajoService.registrarProductoUsado(
+                        7L, new ProductoUsadoRequest(1L, 1), 99L, false));
+        verify(inventarioService, never()).registrarConsumoOT(any(), any(), any(), any());
+    }
+
+    @Test
+    void mecanicoAsignadoSiPuedeAvanzarSuOT() {
+        when(ordenTrabajoRepository.findById(7L)).thenReturn(Optional.of(otAbierta()));
+        when(ordenTrabajoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        assertEquals(com.autogestion.entity.EstadoOT.EN_PROCESO,
+                ordenTrabajoService.cambiarEstado(7L, "EN_PROCESO", 6L, false).getEstado());
     }
 
     @Test

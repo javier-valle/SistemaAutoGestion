@@ -1,5 +1,6 @@
 package com.autogestion.dto;
 
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -19,5 +20,6 @@ public class PortalEncuestaRequest {
     private Integer puntuacion;
 
     @Size(max = 1000, message = "El comentario no puede pasar de 1000 caracteres.")
+    @SinHtml
     private String comentario;
 }

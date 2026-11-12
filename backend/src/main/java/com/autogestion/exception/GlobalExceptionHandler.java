@@ -14,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,8 +31,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
+        log.debug("Solicitud inválida: {}", ex.getMessage());
         Map<String, String> error = new HashMap<>();
-        error.put("error", ex.getMessage());
+        error.put("error", "La solicitud contiene datos inválidos.");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
@@ -43,7 +45,6 @@ public class GlobalExceptionHandler {
                 FieldError fe = (FieldError) err;
                 errors.put(fe.getField(), fe.getDefaultMessage());
             } else {
-
                 errors.put(err.getObjectName(), err.getDefaultMessage());
             }
         });
@@ -52,9 +53,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleConflictoDatos(DataIntegrityViolationException ex) {
-        log.warn("Conflicto de integridad: {}", ex.getMessage());
+        String ref = UUID.randomUUID().toString().substring(0, 8);
+        log.warn("Conflicto de integridad [{}]: {}", ref, ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage());
         Map<String, String> error = new HashMap<>();
         error.put("error", "El registro choca con datos existentes (duplicado o referencia en uso).");
+        error.put("referencia", ref);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
@@ -89,14 +92,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getEstado()).body(error);
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, String>> handleRuntimeException(RuntimeException ex) {
-
-
-        log.warn("RuntimeException controlada: {}", ex.getMessage());
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, String>> handleUnexpected(Exception ex) {
+        String ref = UUID.randomUUID().toString();
+        log.error("Error no controlado [ref={}]", ref, ex);
         Map<String, String> error = new HashMap<>();
-        String message = ex.getMessage();
-        error.put("error", message != null ? message : "Error inesperado, contacte soporte");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        error.put("error", "Ocurrió un error interno. Si el problema continúa, indica la referencia al soporte.");
+        error.put("referencia", ref);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 }

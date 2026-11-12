@@ -57,6 +57,14 @@ public class Cliente {
     @Column(name = "fuente_verificacion", length = 120)
     private String fuenteVerificacion;
 
+    /**
+     * Versión del token del portal. Al cerrar sesión se incrementa: los tokens
+     * emitidos antes dejan de valer aunque no hayan expirado (JWT revocable).
+     */
+    @Builder.Default
+    @Column(name = "token_version", nullable = false)
+    private Integer tokenVersion = 0;
+
     @Builder.Default
     @Column(name = "creado_en", nullable = false)
     private java.time.LocalDateTime creadoEn = java.time.LocalDateTime.now();

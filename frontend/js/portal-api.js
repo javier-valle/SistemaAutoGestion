@@ -2,9 +2,10 @@
 
 
 const PORTAL_API = (() => {
-    const { protocol, hostname, port } = window.location;
-    const sinProxy = protocol === 'file:' ||
-        ((hostname === 'localhost' || hostname === '127.0.0.1') && (port === '5501' || port === '5502'));
+    // Usar siempre el proxy nginx (/api) para respetar CSP y arquitectura consistente
+    // En desarrollo con file:// se usa acceso directo al backend
+    const { protocol, hostname } = window.location;
+    const sinProxy = protocol === 'file:';
     return sinProxy ? 'http://localhost:8080/api' : '/api';
 })();
 
@@ -22,7 +23,17 @@ function portalSetSesion(token, nombre) {
     sessionStorage.setItem(PORTAL_TOKEN_KEY, token);
     sessionStorage.setItem(PORTAL_NOMBRE_KEY, nombre || '');
 }
-function portalSalir() {
+async function portalSalir() {
+    const token = portalToken();
+    if (token) {
+        try {
+            // Revocación en el servidor: sube token_version y el token deja de valer.
+            await fetch(PORTAL_API + '/portal/logout', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+        } catch (_) { /* sin red: igual cerramos la sesión en este navegador */ }
+    }
     sessionStorage.removeItem(PORTAL_TOKEN_KEY);
     sessionStorage.removeItem(PORTAL_NOMBRE_KEY);
     window.location.href = '/';

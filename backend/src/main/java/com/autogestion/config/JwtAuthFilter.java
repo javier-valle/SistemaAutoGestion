@@ -64,8 +64,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     if (sub != null && sub.startsWith(PortalTokenService.PREFIJO)) {
                         try {
                             Long cid = Long.valueOf(sub.substring(PortalTokenService.PREFIJO.length()));
+                            Integer tvToken = claims.get(PortalTokenService.TV_CLAIM, Integer.class);
                             valido = clienteRepository.findById(cid)
-                                    .map(c -> Boolean.TRUE.equals(c.getActivo())).orElse(false);
+                                    .map(c -> Boolean.TRUE.equals(c.getActivo())
+                                            && tvToken != null
+                                            && tvToken.equals(c.getTokenVersion() == null ? 0 : c.getTokenVersion()))
+                                    .orElse(false);
                         } catch (NumberFormatException ignorado) {
                             valido = false;
                         }
@@ -96,6 +100,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 var usuario = usuarioRepository.findById(id).orElse(null);
                 if (usuario == null || !Boolean.TRUE.equals(usuario.getActivo()) || usuario.getRol() == null) {
                     log.warn("JWT de usuario inexistente/inactivo: {}", id);
+                    SecurityContextHolder.clearContext();
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+                // Validar tokenVersion para revocación
+                Integer tokenVersion = claims.get("tv", Integer.class);
+                if (tokenVersion == null || !tokenVersion.equals(usuario.getTokenVersion())) {
+                    log.warn("JWT con tokenVersion inválido (esperado={}, token={}) para usuario {}",
+                            usuario.getTokenVersion(), tokenVersion, id);
                     SecurityContextHolder.clearContext();
                     filterChain.doFilter(request, response);
                     return;

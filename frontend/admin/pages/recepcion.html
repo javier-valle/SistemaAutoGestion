@@ -241,7 +241,7 @@
                     box.innerHTML = items.length ? items.map(c => `
                         <button type="button" class="ag-action-link" onclick="elegirCliente(${c.id})" style="text-align:left; width:100%;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            <span><b>${c.nombre}</b><br><span class="ag-text-muted ag-text-sm">${c.tipoDocumento || 'DNI'} ${c.documento || '—'} · ${c.telefono || 'sin teléfono'}</span></span>
+                            <span><b>${esc(c.nombre)}</b><br><span class="ag-text-muted ag-text-sm">${esc(c.tipoDocumento || 'DNI')} ${esc(c.documento || '—')} · ${esc(c.telefono || 'sin teléfono')}</span></span>
                         </button>`).join('')
                         : '<p class="ag-text-muted ag-text-sm">Sin coincidencias. Completa abajo para crear al cliente.</p>';
                     if (!items.length) mostrarNuevoCliente();
@@ -270,9 +270,9 @@
                 card.innerHTML = `
                     <div class="ag-state-card sc-pagado">
                         <div class="ag-d-flex ag-justify-between ag-align-center ag-flex-wrap" style="gap:0.5rem;">
-                            <div><span class="sc-title">${c.nombre}</span><br>
-                            <span class="sc-meta">${c.tipoDocumento || 'DNI'} ${c.documento || '—'} · ${c.telefono || 'sin teléfono'} · ${c.email || 'sin email'}</span><br>
-                            <span class="sc-meta">${c.vehiculos ? c.vehiculos.length : 0} vehículo(s) · ${c.visitas || 0} visita(s)${c.ultimaVisita ? ' · última: ' + formatDate(c.ultimaVisita) : ''}</span></div>
+                            <div><span class="sc-title">${esc(c.nombre)}</span><br>
+                            <span class="sc-meta">${esc(c.tipoDocumento || 'DNI')} ${esc(c.documento || '—')} · ${esc(c.telefono || 'sin teléfono')} · ${esc(c.email || 'sin email')}</span><br>
+                            <span class="sc-meta">${c.vehiculos ? c.vehiculos.length : 0} vehículo(s) · ${c.visitas || 0} visita(s)${c.ultimaVisita ? ' · última: ' + esc(formatDate(c.ultimaVisita)) : ''}</span></div>
                             <div class="ag-d-flex ag-gap-3">
                                 <button type="button" class="ag-btn ag-btn-outline ag-btn-sm" onclick="toggleEditarCliente()">${W.editMode ? 'Cancelar edición' : 'Editar datos'}</button>
                                 <button type="button" class="ag-btn ag-btn-outline ag-btn-sm" onclick="cambiarCliente()">Cambiar</button>
@@ -280,10 +280,10 @@
                         </div>
                         <div id="cliEditForm" ${W.editMode ? '' : 'hidden'} style="margin-top:0.6rem;">
                             <div class="ag-grid ag-grid-2">
-                                <div class="ag-form-group"><label class="ag-form-label">Teléfono</label><input class="ag-form-control" id="cliEditTel" value="${c.telefono || ''}"></div>
-                                <div class="ag-form-group"><label class="ag-form-label">Email</label><input class="ag-form-control" id="cliEditEmail" value="${c.email || ''}"></div>
+                                <div class="ag-form-group"><label class="ag-form-label">Teléfono</label><input class="ag-form-control" id="cliEditTel" value="${esc(c.telefono || '')}"></div>
+                                <div class="ag-form-group"><label class="ag-form-label">Email</label><input class="ag-form-control" id="cliEditEmail" value="${esc(c.email || '')}"></div>
                             </div>
-                            <div class="ag-form-group"><label class="ag-form-label">Dirección</label><input class="ag-form-control" id="cliEditDir" value="${c.direccion || ''}"></div>
+                            <div class="ag-form-group"><label class="ag-form-label">Dirección</label><input class="ag-form-control" id="cliEditDir" value="${esc(c.direccion || '')}"></div>
                         </div>
                     </div>`;
                 cliError(null);

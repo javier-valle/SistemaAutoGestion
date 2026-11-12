@@ -8,6 +8,15 @@
   if (window.__agUiKit) return;
   window.__agUiKit = true;
 
+  function agEscapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"'`=]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;' })[c];
+    });
+  }
+  window.agEscapeHtml = agEscapeHtml;
+  if (typeof window.esc !== 'function') window.esc = agEscapeHtml;
+
+
   const IS_PAGES = /\/pages\//.test(window.location.pathname);
   const P = IS_PAGES ? '' : 'pages/';
 
@@ -395,9 +404,9 @@
         return;
       }
       list.innerHTML = results.map((e, i) => `
-        <div class="ag-palette-item ${i === 0 ? 'selected' : ''}" data-page="${e.page}">
+        <div class="ag-palette-item ${i === 0 ? 'selected' : ''}" data-page="${agEscapeHtml(e.page)}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          ${e.label}<span class="pal-hint">${e.desc}</span>
+          ${agEscapeHtml(e.label)}<span class="pal-hint">${agEscapeHtml(e.desc)}</span>
         </div>`).join('');
       list.querySelectorAll('.ag-palette-item').forEach((item, i) => {
         item.addEventListener('click', () => go(results[i].page));

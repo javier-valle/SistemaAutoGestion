@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mi panel — Portal del Cliente</title>
-<meta name="description" content="Resumen de tu cuenta, tus vehículos y el estado de tus órdenes de trabajo.">
-<meta name="theme-color" content="#0a1120">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=3">
-<script src="/js/portal-ui.js?v=3" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi panel — Portal del Cliente</title>
+  <meta name="description" content="Resumen de tu cuenta, tus vehículos y el estado de tus órdenes de trabajo.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Autogestión">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/design-system/tokens.css">
+  <link rel="stylesheet" href="/css/styles.css?v=3">
+  <link rel="stylesheet" href="/css/portal-ui.css?v=3">
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -55,6 +61,24 @@
       <div class="pu-stat"><b id="n-vehiculos">–</b><span>Vehículos</span></div>
       <div class="pu-stat"><b id="n-ordenes">–</b><span>Órdenes en total</span></div>
     </div>
+
+    <!-- Push Notifications Section -->
+    <section class="pd-card" id="push-notifications-container" hidden data-vapid-key="BGTKiwfzm3i4EpxVMo_s1P53vNaZWvn8zuu_REvW4BUp4BcJGZ3_f7KGP2ui58jnjnoCRm2VOI2FjsHlwGfGiYU">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 200px;">
+          <div style="width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--color-primary-100); color: var(--color-primary-700); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🔔</div>
+          <div>
+            <strong style="font-size: var(--font-size-base); color: var(--text-primary);">Notificaciones Push</strong>
+            <p id="push-status-text" class="push-status-text push-status--unsubscribed" style="margin: 2px 0 0; font-size: var(--font-size-sm); color: var(--text-secondary);">🔕 No suscrito a notificaciones</p>
+            <p id="push-permission-status" class="push-permission push-permission--default" style="margin: 2px 0 0; font-size: var(--font-size-xs); color: var(--text-tertiary);">🔔 Permiso pendiente - click en "Suscribirme" para permitir</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+          <button type="button" class="pu-btn" id="push-subscribe-btn">🔔 Suscribirme</button>
+          <button type="button" class="pu-btn pu-btn-secondary" id="push-unsubscribe-btn" hidden>🔕 Desuscribirme</button>
+        </div>
+      </div>
+    </section>
 
     <div class="pd-grid">
       <div class="pd-stack">
@@ -425,6 +449,17 @@
 
   cargar();
 })();
+</script>
+
+<script src="/js/push-notifications.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('push-notifications-container');
+    if (container) {
+      container.hidden = false;
+      // La inicialización se hace automáticamente en push-notifications.js
+    }
+  });
 </script>
 </body>
 </html>

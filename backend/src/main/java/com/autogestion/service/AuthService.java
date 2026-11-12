@@ -59,6 +59,18 @@ public class AuthService {
                 .build();
     }
 
+    /**
+     * Cierre de sesión real del personal: sube token_version de la cuenta y
+     * todos los JWT emitidos antes dejan de ser aceptados por el filtro.
+     */
+    @Transactional
+    public void cerrarSesion(Long usuarioId) {
+        usuarioRepository.findById(usuarioId).ifPresent(u -> {
+            u.setTokenVersion((u.getTokenVersion() == null ? 0 : u.getTokenVersion()) + 1);
+            usuarioRepository.save(u);
+        });
+    }
+
     private String generateToken(Usuario usuario) {
         SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         Date now = new Date();
@@ -68,6 +80,7 @@ public class AuthService {
                 .subject(usuario.getId().toString())
                 .claim("rol", usuario.getRol())
                 .claim("nombre", usuario.getNombreCompleto())
+                .claim("tv", usuario.getTokenVersion())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key)

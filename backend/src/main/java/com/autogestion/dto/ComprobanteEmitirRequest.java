@@ -1,5 +1,6 @@
 package com.autogestion.dto;
 
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -23,7 +24,9 @@ public class ComprobanteEmitirRequest {
     /** DNI, RUC, CE, PASAPORTE o SIN_DOC (boleta chica). */
     private String tipoDoc;
     private String numDoc;
+    @SinHtml
     private String nombre;
+    @SinHtml
     private String direccion;
 
     /** EFECTIVO, TARJETA, YAPE, PLIN, TRANSFERENCIA */
@@ -34,5 +37,6 @@ public class ComprobanteEmitirRequest {
     private String formaPago;
 
     private Boolean registrarEntrega;
+    @SinHtml
     private String observacion;
 }

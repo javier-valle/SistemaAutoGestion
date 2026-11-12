@@ -55,6 +55,11 @@ public class Usuario {
     @Column(nullable = false)
     private Boolean activo = true;
 
+    /** Versión del token para revocación (cambio de clave, rol, desactivación). */
+    @Builder.Default
+    @Column(name = "token_version", nullable = false)
+    private Integer tokenVersion = 0;
+
     @Builder.Default
     @Column(name = "creado_en", nullable = false)
     private LocalDateTime creadoEn = LocalDateTime.now();

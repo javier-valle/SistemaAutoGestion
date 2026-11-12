@@ -11,6 +11,8 @@ Proyecto Final 3. Las capturas, diagramas y registros que lo respaldan están en
 | [Manual_Usuario_AutoGestion.docx](Manual_Usuario_AutoGestion.docx) | El mismo manual en Word, con portada, índice, tablas e imágenes para imprimir o entregar | Personal del taller y entrega académica |
 | [Manual_Usuario_AutoGestion.pdf](Manual_Usuario_AutoGestion.pdf) | Versión PDF del mismo manual, para enviar o imprimir sin depender de Word | Personal del taller y entrega académica |
 | [MANUAL_USUARIO_extendido.md](MANUAL_USUARIO_extendido.md) | Versión ampliada anterior (reglas de negocio, solución de problemas, FAQ y glosario). Se conserva como referencia; no se exporta | Desarrollo |
+| [Auditoria_Seguridad_AutoGestion.pdf](Auditoria_Seguridad_AutoGestion.pdf) | Informe de la auditoría de seguridad: las 5 pruebas, hallazgos, evidencia y correcciones de noviembre 2026 | Desarrollo, auditoría y entrega académica |
+| [AUDITORIA_SEGURIDAD.md](AUDITORIA_SEGURIDAD.md) | Fuente en Markdown del informe anterior (se exporta a PDF) | Desarrollo y auditoría |
 | [permisos.md](permisos.md) | Matriz de permisos por rol y dónde se aplican | Desarrollo y auditoría |
 | [politicas-README.md](politicas-README.md) | Marco legal de datos personales y estado técnico | Administración del taller |
 

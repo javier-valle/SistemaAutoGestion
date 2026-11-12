@@ -42,9 +42,13 @@ public class UsuarioService {
             throw new BusinessException("Ese email ya está registrado.", "email",
                     "Usa otro correo.", HttpStatus.CONFLICT);
         }
-        if (req.getPassword() == null || req.getPassword().length() < 8) {
-            throw new BusinessException("La contraseña inicial debe tener al menos 8 caracteres.", "password",
-                    "El usuario la podrá cambiar luego.");
+        String pass = req.getPassword();
+        if (pass == null || !esClaveFuerte(pass)) {
+            throw new BusinessException("La contraseña debe tener al menos 10 caracteres, incluir mayúscula, minúscula, número y símbolo.", "password",
+                    "Ejemplo: Segura#2024");
+        }
+        if (esClaveComun(pass)) {
+            throw new BusinessException("Esa contraseña es muy común. Elige una más segura.", "password", "Elige otra distinta");
         }
         TipoDocumento tipo = tipoDoc(req);
         String doc = docNormalizado(req);
@@ -60,7 +64,7 @@ public class UsuarioService {
                 .documento(doc)
                 .telefono(vacioANulo(req.getTelefono()))
                 .email(req.getEmail().trim())
-                .passwordHash(passwordEncoder.encode(req.getPassword()))
+                .passwordHash(passwordEncoder.encode(pass))
                 .rol(rol)
                 .especialidad(Especialidad.desde(req.getEspecialidad()))
                 .activo(true)
@@ -80,6 +84,7 @@ public class UsuarioService {
         if ("ADMIN".equals(u.getRol()) && !"ADMIN".equals(rol)) {
             exigirQueQuedeAdmin(u.getId(), rol);
         }
+        boolean rolCambiado = !u.getRol().equals(rol);
         TipoDocumento tipo = tipoDoc(req);
         String doc = docNormalizado(req);
         u.setNombre(completo(req.getNombres(), req.getApellidos()));
@@ -91,6 +96,9 @@ public class UsuarioService {
         u.setEmail(req.getEmail().trim());
         u.setRol(rol);
         u.setEspecialidad(Especialidad.desde(req.getEspecialidad()));
+        if (rolCambiado) {
+            u.setTokenVersion(u.getTokenVersion() + 1);
+        }
         return toDTO(usuarioRepository.save(u));
     }
 
@@ -113,6 +121,10 @@ public class UsuarioService {
                         "Reasigna sus órdenes antes de desactivarlo.", HttpStatus.CONFLICT);
             }
         }
+        if (!activo) {
+            // Desactivar: revocar todos los tokens existentes
+            u.setTokenVersion(u.getTokenVersion() + 1);
+        }
         u.setActivo(activo);
         return toDTO(usuarioRepository.save(u));
     }
@@ -120,11 +132,16 @@ public class UsuarioService {
     @Transactional
     public void restablecerClave(Long id, String nueva) {
         Usuario u = obtenerEntidad(id);
-        if (nueva == null || nueva.length() < 8) {
-            throw new BusinessException("La nueva clave debe tener al menos 8 caracteres.", "nuevaClave",
-                    "Anótala y entrégala al usuario.");
+        if (nueva == null || !esClaveFuerte(nueva)) {
+            throw new BusinessException("La contraseña debe tener al menos 10 caracteres, incluir mayúscula, minúscula, número y símbolo.", "nuevaClave",
+                    "Ejemplo: Segura#2024");
+        }
+        if (esClaveComun(nueva)) {
+            throw new BusinessException("Esa contraseña es muy común. Elige una más segura.", "nuevaClave", "Elige otra distinta");
         }
         u.setPasswordHash(passwordEncoder.encode(nueva));
+        // Cambio de clave: revocar todos los tokens existentes
+        u.setTokenVersion(u.getTokenVersion() + 1);
         usuarioRepository.save(u);
     }
 
@@ -200,6 +217,31 @@ public class UsuarioService {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Usuario no encontrado.", null,
                         null, HttpStatus.NOT_FOUND));
+    }
+
+    /**
+     * Valida fortaleza mínima: ≥10 chars, 1 mayúscula, 1 minúscula, 1 dígito, 1 símbolo.
+     */
+    private boolean esClaveFuerte(String pass) {
+        if (pass == null || pass.length() < 10) return false;
+        boolean hasUpper = false, hasLower = false, hasDigit = false, hasSymbol = false;
+        for (char c : pass.toCharArray()) {
+            if (Character.isUpperCase(c)) hasUpper = true;
+            else if (Character.isLowerCase(c)) hasLower = true;
+            else if (Character.isDigit(c)) hasDigit = true;
+            else hasSymbol = true;
+        }
+        return hasUpper && hasLower && hasDigit && hasSymbol;
+    }
+
+    /** Lista mínima de contraseñas prohibidas (extender según necesidad). */
+    private static final Set<String> CLAVES_COMUNES = Set.of(
+            "password", "123456", "123456789", "qwerty", "admin", "admin123",
+            "contraseña", "passw0rd", "welcome", "password1", "12345678"
+    );
+
+    private boolean esClaveComun(String pass) {
+        return CLAVES_COMUNES.contains(pass.toLowerCase());
     }
 
     public UsuarioResponseDTO toDTO(Usuario u) {

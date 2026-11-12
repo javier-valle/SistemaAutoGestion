@@ -2,6 +2,7 @@ package com.autogestion.dto;
 
 import com.autogestion.entity.TipoDocumento;
 import com.autogestion.util.DocumentoValidator;
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,8 +19,10 @@ public class PortalRegistroRequest {
     private String documento;
 
     @NotBlank(message = "El nombre es obligatorio")
+    @SinHtml
     private String nombre;
 
+    @SinHtml
     private String razonSocial;
 
     @Pattern(regexp = "^$|^9\\d{8}$", message = "El celular debe empezar con 9 y tener 9 dígitos")
@@ -29,10 +32,13 @@ public class PortalRegistroRequest {
     private String email;
 
     private String placa;
+    @SinHtml
     private String marca;
+    @SinHtml
     private String modelo;
     private Integer anio;
 
+    @SinHtml
     private String direccionFiscal;
 
     @AssertTrue(message = "Debes aceptar las políticas de privacidad")

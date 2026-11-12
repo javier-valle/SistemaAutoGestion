@@ -1,5 +1,6 @@
 package com.autogestion.dto;
 
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -20,9 +21,11 @@ public class VehiculoRequest {
     private String placa;
 
     @Size(max = 50, message = "La marca es muy larga")
+    @SinHtml
     private String marca;
 
     @Size(max = 50, message = "El modelo es muy largo")
+    @SinHtml
     private String modelo;
 
     @Min(value = 1950, message = "El año no puede ser anterior a 1950")

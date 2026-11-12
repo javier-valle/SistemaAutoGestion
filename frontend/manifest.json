@@ -1,0 +1,60 @@
+{
+  "name": "Autogestión - Portal Cliente",
+  "short_name": "Autogestión",
+  "description": "Portal de clientes para taller mecánico Autogestión - Consulta tus órdenes, cotizaciones y comprobantes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "es-PE",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["automotive", "business", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Mis Órdenes",
+      "short_name": "Órdenes",
+      "description": "Ver mis órdenes de trabajo",
+      "url": "/portal/estado.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mis Cotizaciones",
+      "short_name": "Cotizaciones",
+      "description": "Ver y aprobar cotizaciones",
+      "url": "/portal/cotizaciones.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "Comprobantes",
+      "short_name": "Comprobantes",
+      "description": "Ver mis comprobantes",
+      "url": "/portal/comprobantes.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "192x192" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

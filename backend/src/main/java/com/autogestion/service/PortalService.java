@@ -99,7 +99,7 @@ public class PortalService {
      */
     @Transactional(readOnly = true)
     public List<PortalComprobanteDTO> comprobantes(Long clienteId) {
-        clienteActivo(clienteId);
+        activoPorId(clienteId);
         return comprobanteRepository.findByClienteIdOrderByFechaEmisionDesc(clienteId).stream()
                 .map(c -> new PortalComprobanteDTO(
                         c.getId(),
@@ -127,7 +127,7 @@ public class PortalService {
     /** Visitas cerradas, con lo que se hizo y el comprobante si se emitió. */
     @Transactional(readOnly = true)
     public List<PortalHistorialDTO> historial(Long clienteId) {
-        clienteActivo(clienteId);
+        activoPorId(clienteId);
         Map<Long, String> folios = comprobanteRepository.findByClienteIdOrderByFechaEmisionDesc(clienteId)
                 .stream()
                 .filter(c -> c.getEstado() == EstadoComprobante.EMITIDO)
@@ -162,7 +162,7 @@ public class PortalService {
     /** OT entregadas que todavía no tienen encuesta. */
     @Transactional(readOnly = true)
     public List<PortalEncuestaPendienteDTO> encuestasPendientes(Long clienteId) {
-        clienteActivo(clienteId);
+        activoPorId(clienteId);
         return ordenTrabajoRepository.findByClienteId(clienteId).stream()
                 .filter(ot -> ot.getEstado() == EstadoOT.FINALIZADA)
                 .filter(ot -> !encuestaSatisfaccionRepository
@@ -176,7 +176,7 @@ public class PortalService {
 
     @Transactional(readOnly = true)
     public List<PortalEncuestaDTO> encuestasRespondidas(Long clienteId) {
-        clienteActivo(clienteId);
+        activoPorId(clienteId);
         return encuestaSatisfaccionRepository.findByClienteIdOrderByCreadoEnDesc(clienteId).stream()
                 .map(e -> new PortalEncuestaDTO(
                         e.getId(),
@@ -191,7 +191,7 @@ public class PortalService {
     /** Una calificación por OT entregada; el dueño sale del token, nunca del body. */
     @Transactional
     public PortalEncuestaDTO responderEncuesta(Long clienteId, PortalEncuestaRequest req) {
-        Cliente cliente = clienteActivo(clienteId);
+        Cliente cliente = activoPorId(clienteId);
         OrdenTrabajo ot = ordenTrabajoRepository.findById(req.getOrdenTrabajoId())
                 .orElseThrow(() -> new BusinessException("No encontramos esa orden de trabajo.",
                         HttpStatus.NOT_FOUND));
@@ -261,7 +261,7 @@ public class PortalService {
      */
     @Transactional
     public void eliminarCuenta(Long clienteId, com.autogestion.dto.PortalBajaRequest req) {
-        Cliente cliente = clienteActivo(clienteId);
+        Cliente cliente = activoPorId(clienteId);
         if (req == null || !"ELIMINAR".equalsIgnoreCase(texto(req.getConfirmacion()))) {
             throw new BusinessException("Escribe ELIMINAR para confirmar la baja de tu cuenta.",
                     "confirmacion", "La confirmación evita borrar tu cuenta por error.", HttpStatus.BAD_REQUEST);
@@ -293,7 +293,19 @@ public class PortalService {
         log.info("Baja de cuenta del portal solicitada por el cliente {}", clienteId);
     }
 
-    private Cliente clienteActivo(Long clienteId) {
+    /**
+     * Cierre de sesión real del portal: sube token_version del cliente y todos
+     * los tokens del portal emitidos antes quedan revocados en el servidor.
+     */
+    @Transactional
+    public void cerrarSesion(Long clienteId) {
+        clienteRepository.findById(clienteId).ifPresent(c -> {
+            c.setTokenVersion((c.getTokenVersion() == null ? 0 : c.getTokenVersion()) + 1);
+            clienteRepository.save(c);
+        });
+    }
+
+    private Cliente activoPorId(Long clienteId) {
         return clienteRepository.findById(clienteId)
                 .filter(c -> Boolean.TRUE.equals(c.getActivo()))
                 .orElseThrow(() -> new BusinessException("Sesión no válida", HttpStatus.UNAUTHORIZED));
@@ -342,6 +354,13 @@ public class PortalService {
 
     @Transactional
     public Cliente registrarCliente(PortalRegistroRequest req, String ip) {
+        // El consentimiento informado es obligatorio y se comprueba en el
+        // servidor, no solo en la casilla del navegador: sin esto el registro
+        // creaba el consentimiento como "aceptado" sin que nadie lo aceptara.
+        if (req == null || !req.isConsentimiento()) {
+            throw new BusinessException("Debes aceptar las políticas de privacidad para crear tu cuenta.",
+                    "consentimiento", "Marca la casilla de consentimiento informado.", HttpStatus.BAD_REQUEST);
+        }
         TipoDocumento tipo = req.tipoEfectivo();
         String doc = req.documentoNormalizado();
 

@@ -140,9 +140,9 @@ class ComprobanteListadoTest {
         otReq.setCotizacionId(c.getId());
         otReq.setMecanicoId(mecId);
         var ot = ordenTrabajoService.crear(otReq);
-        ordenTrabajoService.cambiarEstado(ot.getId(), "EN_PROCESO");
-        ordenTrabajoService.cambiarEstado(ot.getId(), "EN_PRUEBA");
-        ordenTrabajoService.cambiarEstado(ot.getId(), "FINALIZADA");
+        ordenTrabajoService.cambiarEstado(ot.getId(), "EN_PROCESO", null, true);
+        ordenTrabajoService.cambiarEstado(ot.getId(), "EN_PRUEBA", null, true);
+        ordenTrabajoService.cambiarEstado(ot.getId(), "FINALIZADA", null, true);
         return ot.getId();
     }
 

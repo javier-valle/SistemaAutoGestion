@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sin Conexión - Autogestión</title>
+  <meta name="theme-color" content="#6366f1">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/design-system/tokens.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif); 
+      background: var(--bg-primary); 
+      color: var(--text-primary);
+      min-height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      padding: var(--space-4); 
+    }
+    .container { 
+      background: var(--surface-1); 
+      padding: var(--space-8); 
+      border-radius: var(--radius-xl); 
+      box-shadow: var(--shadow-xl); 
+      max-width: 400px; 
+      width: 100%; 
+      text-align: center; 
+      border: 1px solid var(--border-light);
+    }
+    .icon { 
+      font-size: 4rem; 
+      margin-bottom: var(--space-4); 
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    h1 { 
+      color: var(--text-primary); 
+      margin-bottom: var(--space-2); 
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+    }
+    p { 
+      color: var(--text-secondary); 
+      margin-bottom: var(--space-6); 
+      line-height: var(--line-height-relaxed);
+    }
+    .btn { 
+      background: var(--bg-brand); 
+      color: var(--text-inverse); 
+      border: none; 
+      padding: var(--space-3) var(--space-6); 
+      border-radius: var(--radius-lg); 
+      font-size: var(--font-size-base); 
+      font-weight: var(--font-weight-semibold); 
+      cursor: pointer; 
+      transition: all var(--transition-fast);
+      font-family: inherit;
+    }
+    .btn:hover { 
+      background: var(--bg-brand-hover); 
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-focus);
+    }
+    .secondary { 
+      background: transparent; 
+      color: var(--text-brand); 
+      border: 1px solid var(--border-focus); 
+      margin-left: var(--space-3);
+    }
+    .secondary:hover {
+      background: var(--bg-brand-light);
+    }
+    .features {
+      margin-top: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-light);
+      text-align: left;
+    }
+    .features h3 {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-3);
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      background: var(--surface-2);
+      border-radius: var(--radius-lg);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+    .feature-icon {
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">📡</div>
+    <h1>Sin Conexión</h1>
+    <p>No hay conexión a internet disponible. Algunas funciones pueden no estar disponibles mientras estés offline.</p>
+    
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3);">
+      <button class="btn" onclick="window.location.reload()">
+        🔄 Reintentar Conexión
+      </button>
+      <button class="btn secondary" onclick="navigator.serviceWorker.controller?.postMessage({type: 'CHECK_ONLINE'})">
+        Verificar Estado
+      </button>
+    </div>
+
+    <div class="features">
+      <h3>Disponible Offline</h3>
+      <div class="feature-list">
+        <div class="feature-item">
+          <span class="feature-icon">📋</span>
+          <span>Ver órdenes guardadas</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📄</span>
+          <span>Comprobantes cacheados</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🚗</span>
+          <span>Historial de vehículos</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📊</span>
+          <span>Dashboard básico</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Verificar conexión periódicamente
+    function checkOnline() {
+      fetch('/', { method: 'HEAD', cache: 'no-cache' })
+        .then(() => {
+          document.body.innerHTML = `
+            <div class="container">
+              <div class="icon">✅</div>
+              <h1>¡Conexión Restablecida!</h1>
+              <p>La conexión a internet ha vuelto. Redirigiendo al portal...</p>
+              <button class="btn" onclick="window.location.href='/'">Ir al Portal</button>
+            </div>
+          `;
+        })
+        .catch(() => {
+          // Seguir offline
+        });
+    }
+
+    // Verificar al cargar
+    checkOnline();
+
+    // Verificar cada 30 segundos
+    setInterval(checkOnline, 30000);
+
+    // Escuchar evento online
+    window.addEventListener('online', checkOnline);
+
+    // Manejar mensaje del SW
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'ONLINE') {
+          checkOnline();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

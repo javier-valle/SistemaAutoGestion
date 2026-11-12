@@ -2,6 +2,7 @@ package com.autogestion.dto;
 
 import com.autogestion.entity.TipoDocumento;
 import com.autogestion.util.DocumentoValidator;
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,10 +19,12 @@ public class UsuarioRequest {
 
     @NotBlank(message = "Los nombres son obligatorios")
     @Size(max = 100, message = "Nombres muy largos")
+    @SinHtml
     private String nombres;
 
     @NotBlank(message = "Los apellidos son obligatorios")
     @Size(max = 100, message = "Apellidos muy largos")
+    @SinHtml
     private String apellidos;
 
     private String tipoDocumento;

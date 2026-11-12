@@ -8,7 +8,7 @@ Lo nuevo arriba, lo viejo abajo. Sin humo: lo pendiente se marca ⏳.
 
 <br>
 
-<img src="https://img.shields.io/badge/version-2.20.0-orange?style=for-the-badge" />
+<img src="https://img.shields.io/badge/version-2.21.0-orange?style=for-the-badge" />
 <img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
 <img src="https://img.shields.io/badge/Spring_Boot-3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" />
 
@@ -20,6 +20,7 @@ Lo nuevo arriba, lo viejo abajo. Sin humo: lo pendiente se marca ⏳.
 
 | Version | Fecha | Lo destacado |
 | :-- | :-- | :-- |
+| [2.21.0](#-2210---2026-11-12) | 2026-11-12 | 🛡️ Token del personal de 8 h · consola H2 apagada por defecto · HTML rechazado al guardar con `@SinHtml` · informe de auditoría rediseñado con tablas |
 | [2.20.0](#-2200---2026-10-29) | 2026-10-29 | 💬 Comentarios de los clientes en el panel del personal · Baja de cuenta desde el portal con confirmación · Descargas sin pantalla en negro y con nombre legible |
 | [2.19.0](#-2190---2026-10-29) | 2026-10-29 | 🌐 Portal con comprobantes, historial y encuesta reales · QR vectorial en el PDF · Exportación por tabla a Excel/PDF sin CSV crudo |
 | [2.18.0](#-2180---2026-10-29) | 2026-10-29 | 🛡️ Un solo camino de pago/entrega · una cotización vigente por diagnóstico (V10) · anular suelta el pago · refactor de cotización, rangos y Excel |
@@ -48,6 +49,20 @@ Lo nuevo arriba, lo viejo abajo. Sin humo: lo pendiente se marca ⏳.
 | [1.0.0](#-100---2026-09-14) | 2026-09-14 | 🐛 Correccion de errores fundacionales (DTOs, pagos, cache) |
 
 <img src="./readme-assets/divider.svg" width="100%" height="6" alt="" />
+
+## 🛡️ 2.21.0 — 2026-11-12
+
+### Pendientes de la auditoría de seguridad, cerrados
+
+- **Token del personal de 24 h a 8 h:** `app.jwt.expiration-ms` toma `APP_JWT_EXPIRATION_MS` con `28800000` por defecto (una jornada). El token del portal sigue en 30 minutos y el cierre de sesión lo sigue revocando al instante. Los tokens ya emitidos conservan su hora de expiración hasta que se emita uno nuevo: basta con volver a entrar.
+- **Consola H2 apagada por defecto:** `spring.h2.console.enabled` y `app.h2-console` leen `APP_H2_CONSOLE` con `false`. Sin consola no se registra `/h2-console` ni queda autorizada en `SecurityConfig`; en local se abre con `APP_H2_CONSOLE=true`. `docker-compose.yml` y `.env.example` documentan la variable.
+- **HTML rechazado al guardar:** nueva anotación `@SinHtml` (`com.autogestion.validation`) apoyada en `TextoPlano.contieneMarcado`, aplicada a 34 campos de texto libre en 15 DTO: clientes, registro del portal, vehículos, productos, proveedores, gastos, recepción y recepción completa, diagnóstico, inventario, solicitudes y su nota, encuestas del portal, comprobantes y equipo. `<`, `>` y caracteres de control responden `400` con el campo culpable; acentos, `&`, saltos de línea y tabuladores siguen siendo válidos. El escapado al pintar queda como segunda capa.
+- **Informe de auditoría rediseñado:** `docs/AUDITORIA_SEGURIDAD.md` y su PDF usan ahora tablas de veredicto por control, de hallazgos con severidad e impacto, de antes/después por endpoint y de pendientes con prioridad. El generador (`backend/target/pdfgen`, fuera del repo) aprende a dibujar tablas con encabezado ámbar, filas alternas, alineación por columna y repetición de cabecera al cambiar de página, además de cajas de cita para los veredictos y un pie con numeración.
+- **README alineado:** la sección de seguridad resume los tres cierres en una tabla `Antes / Ahora` y enlaza el informe en Markdown y en PDF.
+- **Verificación:** `SinHtmlValidatorTest` → **5 pruebas, 0 fallos** (rechaza `<img onerror>`, `<script>` y `javascript:`, acepta "José Núñez & Hijos S.A.C.", cubre nulos y que los DTO declaren la regla) y compilación dirigida de los 18 archivos tocados sobre Java 21. Queda pendiente repetir `mvn -B test` con Docker encendido: el JDK local es 25 y Lombok 1.18.48 no lo soporta.
+
+### Pendiente ⏳
+- `SecurityIT` y `ErrorHandlingSecurityTest` siguen en rojo por defectos de las propias pruebas: token de cliente nunca asignado, límite de intentos en 1000 dentro del perfil de test y expectativa de XSS desactualizada.
 
 ## 💬 2.20.0 — 2026-10-29
 

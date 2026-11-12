@@ -209,9 +209,11 @@ public class OrdenTrabajoService {
     }
 
     @Transactional
-    public OrdenTrabajo cambiarEstado(Long id, String nuevoEstadoCodigo) {
+    public OrdenTrabajo cambiarEstado(Long id, String nuevoEstadoCodigo, Long usuarioId, boolean esAdmin) {
         OrdenTrabajo ot = ordenTrabajoRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Orden de trabajo no encontrada"));
+
+        exigirPropiedad(ot, usuarioId, esAdmin);
 
         EstadoOT nuevo = EstadoOT.desde(nuevoEstadoCodigo);
         if (nuevo == null) {
@@ -237,13 +239,29 @@ public class OrdenTrabajoService {
 
     @Transactional
     public OtProductoUsadoResponseDTO registrarProductoUsado(Long ordenTrabajoId, ProductoUsadoRequest request,
-                                                             Long usuarioId) {
+                                                             Long usuarioId, boolean esAdmin) {
         OrdenTrabajo ot = ordenTrabajoRepository.findById(ordenTrabajoId)
                 .orElseThrow(() -> new BusinessException("Orden de trabajo no encontrada.", null,
                         null, HttpStatus.NOT_FOUND));
 
+        exigirPropiedad(ot, usuarioId, esAdmin);
+
         OtProductoUsado uso = consumirProducto(ot, request.getProductoId(), request.getCantidadUsada(), usuarioId);
         return toProductoUsadoResponseDTO(uso);
+    }
+
+    /**
+     * Un mecánico solo opera las OT que tiene asignadas; el ADMIN puede con
+     * cualquiera. Sin esta comprobación, cualquier mecánico podía avanzar,
+     * finalizar o consumir repuestos en la orden de un compañero.
+     */
+    private void exigirPropiedad(OrdenTrabajo ot, Long usuarioId, boolean esAdmin) {
+        if (esAdmin) return;
+        Long asignado = ot.getMecanico() == null ? null : ot.getMecanico().getId();
+        if (usuarioId == null || !usuarioId.equals(asignado)) {
+            throw new BusinessException("Esa orden está asignada a otro mecánico.", null,
+                    "Pide al recepcionista que te la reasigne.", HttpStatus.FORBIDDEN);
+        }
     }
 
     /** Reasigna el mecánico (para rotar carga o liberar a quien se desactiva). */

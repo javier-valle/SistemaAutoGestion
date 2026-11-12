@@ -1,5 +1,6 @@
 package com.autogestion.dto;
 
+import com.autogestion.validation.SinHtml;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +21,7 @@ public class GastoRequest {
 
     @NotBlank(message = "Describe el gasto")
     @Size(max = 250, message = "Descripción muy larga")
+    @SinHtml
     private String descripcion;
 
     @NotNull(message = "Falta el monto")
@@ -27,5 +29,6 @@ public class GastoRequest {
     private BigDecimal monto;
 
     private Long proveedorId;
+    @SinHtml
     private String documentoRef;
 }

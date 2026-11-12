@@ -18,6 +18,7 @@ const API_BASE = (() => {
 
 
 function esc(s) {
+    if (typeof window.agEscapeHtml === 'function') return window.agEscapeHtml(s);
     return String(s ?? '').replace(/[&<>"'`=]/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;'
     }[c]));
@@ -38,7 +39,20 @@ function isLoggedIn() { return !!getToken(); }
 
 function agIsInPages() { return window.location.pathname.replace(/\\/g, '/').includes('/pages/'); }
 function agLoginPath() { return agIsInPages() ? '../index.html' : 'index.html'; }
-function logout() { clearToken(); window.location.href = agLoginPath(); }
+async function logout() {
+    const token = getToken();
+    if (token) {
+        try {
+            // Revocación en el servidor: sube token_version y el token deja de valer.
+            await fetch(`${API_BASE}/auth/logout`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+        } catch (_) { /* sin red: igual cerramos la sesión en este navegador */ }
+    }
+    clearToken();
+    window.location.href = agLoginPath();
+}
 function checkAuth() { if (!isLoggedIn()) { window.location.href = agLoginPath(); return false; } return true; }
 
 

@@ -1,20 +1,38 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portal del Cliente — AutoGestión</title>
-<meta name="description" content="Consulta el estado de tu vehículo, tus comprobantes y tus citas. Ingresa con tu documento y la placa de tu vehículo.">
-<meta name="theme-color" content="#0a1120">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=3">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal del Cliente — AutoGestión</title>
+  <meta name="description" content="Consulta el estado de tu vehículo, tus comprobantes y tus citas. Ingresa con tu documento y la placa de tu vehículo.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Autogestión">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  
+  <!-- Design System Tokens -->
+  <link rel="stylesheet" href="/design-system/tokens.css">
+  
+  <!-- Estilos del portal -->
+  <link rel="stylesheet" href="/css/styles.css?v=3">
+  <link rel="stylesheet" href="/css/portal-ui.css?v=3">
+  
+  <!-- Theme color para PWA -->
+  <meta name="msapplication-TileColor" content="#6366f1">
 </head>
 <body class="pl-page">
-<a class="pu-skip" href="#acceso">Saltar al formulario</a>
+  <a class="pu-skip" href="#acceso">Saltar al formulario</a>
 
-<div class="pl-shell">
+  <div class="pl-shell">
   <aside class="pl-brand" aria-label="Información del portal">
     <div>
       <div class="pl-logo-row">
@@ -790,15 +808,62 @@
   tabs.forEach(t => t.addEventListener('click', cancelarConsulta));
 
   
-  configurarTipo();
+configurarTipo();
 
-  
+
   const params = new URLSearchParams(location.search);
   if (params.get('panel') === 'registro') {
     activarTab('reg');
     setTimeout(() => $('reg-tipo').focus(), 80);
   }
 })();
+
+</script>
+
+<!-- Design System & PWA -->
+<script type="module" src="/design-system/index.js"></script>
+<script type="module">
+  import { initDesignSystem, Toast } from '/design-system/index.js';
+  
+  // Inicializar Design System
+  initDesignSystem({ theme: 'auto', pwa: true });
+  
+  // Registrar Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => {
+        console.log('[PWA] SW registrado:', reg.scope);
+        // Verificar actualizaciones
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // Nueva versión disponible
+              if (confirm('Hay una nueva versión disponible. ¿Recargar?')) {
+                window.location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch(err => console.warn('[PWA] SW registration failed:', err));
+  }
+  
+  // Manejar prompt de instalación PWA
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Mostrar botón de instalación si se desea
+    console.log('[PWA] Instalable');
+  });
+  
+  // Detectar si está instalado
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
+                       window.navigator.standalone === true;
+  if (isStandalone) {
+    document.body.classList.add('pwa-installed');
+  }
 </script>
 </body>
 </html>
