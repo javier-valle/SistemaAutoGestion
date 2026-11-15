@@ -1,5 +1,6 @@
 package com.autogestion.security;
 
+import com.autogestion.config.PortalTokenService;
 import com.autogestion.entity.*;
 import com.autogestion.repository.*;
 import com.autogestion.service.AuthService;
@@ -74,34 +75,15 @@ class SecurityIT {
     @Autowired
     LoginRateLimit loginRateLimit;
 
+    @Autowired
+    PortalTokenService portalTokenService;
+
     private String adminToken;
     private String mecanicoToken;
     private String clienteToken;
     private Usuario adminUser;
     private Usuario mecanicoUser;
 
-    /** Genera un JWT con role CLIENTE usando el mismo secret que application-test.properties. */
-    private String generateClientToken(Long id) {
-        String secret = "test-secret-key-for-testing-only-32-chars-minimum";
-        long now = System.currentTimeMillis();
-        long exp = now + 30 * 60 * 1000L; // 30 min para portal
-        try {
-            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HMAC-SHA256");
-            javax.crypto.spec.SecretKeySpec keySpec = new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HMAC-SHA256");
-            mac.init(keySpec);
-            String token = io.jsonwebtoken.Jwts.builder()
-                    .setSubject(id.toString())
-                    .claim("rol", "CLIENTE")
-                    .setIssuedAt(new java.util.Date(now))
-                    .setExpiration(new java.util.Date(exp))
-                    .signWith(keySpec)
-                    .compact();
-            return "Bearer " + token;
-        } catch (Exception e) {
-            // Fallback: string con role CLIENTE que el filtro de tests reconoce
-            return "Bearer cli-" + id + "-rol";
-        }
-    }    private Usuario mecanicoUser;
     private Cliente cliente;
     private Vehiculo vehiculo;
 
@@ -150,9 +132,9 @@ class SecurityIT {
         adminToken = authService.login(new com.autogestion.dto.LoginRequest(adminUser.getEmail(), "Admin-2026*")).getToken();
         mecanicoToken = authService.login(new com.autogestion.dto.LoginRequest(mecanicoUser.getEmail(), "Meca-2026*")).getToken();
 
-        // Cliente token: JWT con role CLIENTE para endpoints del portal
-        // El sujeto es el ID del cliente y el rol es CLIENTE (no acceso al personal)
-        clienteToken = "Bearer " + generateClientToken(cliente.getId());
+        // Token del portal emitido por el mismo servicio que usa la aplicación:
+        // subject "c:<id>", claim tipo=CLIENTE y versión de token del cliente.
+        clienteToken = portalTokenService.generar(cliente.getId(), cliente.getTokenVersion());
     }
 
     @Test
@@ -214,25 +196,44 @@ class SecurityIT {
         OrdenTrabajo ot = ordenTrabajoRepository.save(OrdenTrabajo.builder()
                 .cotizacion(cot).mecanico(mecanicoUser).estado(EstadoOT.FINALIZADA).build());
 
+        // Comprobante completo: el folio fiscal exige CUO, emisor y totales (V2).
         Comprobante comp = comprobanteRepository.save(Comprobante.builder()
-                .ordenTrabajo(ot).tipo(TipoComprobante.BOLETA).serie("B001").numero(1)
-                .fechaEmision(java.time.LocalDateTime.now()).total(java.math.BigDecimal.valueOf(100))
-                .estado(EstadoComprobante.EMITIDO).build());
+                .ordenTrabajo(ot).tipo(TipoComprobante.BOLETA).codigoSunat("03").serie("B001").numero(1)
+                .fechaEmision(java.time.LocalDateTime.now())
+                .moneda("PEN").formaPago(FormaPago.CONTADO).metodoPago(MetodoPago.EFECTIVO)
+                .emisorRuc("20123456789").emisorRazonSocial("Taller San Martin S.A.C.")
+                .emisorDireccion("Av. Arequipa 123")
+                .cliente(cliente).clienteTipoDoc("DNI")
+                .clienteNumDoc(cliente.getDocumento()).clienteNombre(cliente.getNombre())
+                .totalGravado(new java.math.BigDecimal("100.00")).totalExonerado(java.math.BigDecimal.ZERO)
+                .igv(new java.math.BigDecimal("18.00")).total(new java.math.BigDecimal("118.00"))
+                .totalLetras("CIENTO DIECIOCHO CON 00/100 SOLES")
+                .emitidoPor(adminUser).estado(EstadoComprobante.EMITIDO).build());
 
-        // Cliente del comprobante SÍ puede verlo
+        // El personal autorizado sí lo consulta
         mockMvc.perform(get("/api/comprobantes/" + comp.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        // El token del portal nunca abre los endpoints del personal
+        mockMvc.perform(get("/api/comprobantes/" + comp.getId())
+                        .header("Authorization", "Bearer " + clienteToken))
+                .andExpect(status().isForbidden());
+
+        // El dueño descarga su PDF desde el portal
+        mockMvc.perform(get("/api/portal/comprobantes/" + comp.getId() + "/pdf")
                         .header("Authorization", "Bearer " + clienteToken))
                 .andExpect(status().isOk());
 
-        // Otro cliente NO puede verlo
+        // Otro cliente NO puede descargar el comprobante ajeno (IDOR)
         Cliente otro = clienteRepository.save(Cliente.builder()
                 .nombre("Otro").telefono("999999999").email("otro@test.com")
                 .documento("99999999").tipoDocumento(TipoDocumento.DNI).build());
-        String otroToken = authService.login(new com.autogestion.dto.LoginRequest(otro.getEmail(), "pass")).getToken();
+        String otroToken = portalTokenService.generar(otro.getId(), otro.getTokenVersion());
 
-        mockMvc.perform(get("/api/comprobantes/" + comp.getId())
+        mockMvc.perform(get("/api/portal/comprobantes/" + comp.getId() + "/pdf")
                         .header("Authorization", "Bearer " + otroToken))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isNotFound());
     }
 
     @Test

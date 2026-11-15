@@ -1,18 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 :root {
+  
+  color-scheme: light;
   --ag-primary: #0f172a;
   --ag-primary-mid: #1e293b;
   --ag-primary-light: #334155;
   --ag-steel: #64748b;
   --ag-steel-light: #94a3b8;
-  --ag-ground: #f1f5f9;
+  --ag-ground: #f4f6f8;
   --ag-surface: #ffffff;
-  --ag-surface-nested: #f8fafc;
-  --ag-border: #e2e8f0;
-  --ag-border-subtle: #f1f5f9;
+  --ag-surface-nested: #f7f9fb;
+  --ag-border: #e4e7ec;
+  --ag-border-subtle: #f0f2f5;
   --ag-text: #0f172a;
-  --ag-text-mid: #334155;
-  --ag-text-muted: #64748b;
+  --ag-text-mid: #344054;
+  --ag-text-muted: #667085;
   --ag-text-inverse: #f8fafc;
   --ag-text-heading: #0f172a;
   --ag-text-brand: #f8fafc;
@@ -20,11 +22,12 @@
   --ag-oil-hover: #b45309;
   --ag-oil-surface: #fffbeb;
   --ag-oil-border: #fde68a;
-  --ag-oil-text: #92400e;
+  --ag-oil-text: #b45309;
+  --ag-oil-contrast: #1a1204;  
   --ag-signal-go: #059669;
   --ag-signal-go-surface: #ecfdf5;
   --ag-signal-go-border: #a7f3d0;
-  --ag-signal-go-text: #065f46;
+  --ag-signal-go-text: #047857;
   --ag-signal-stop: #dc2626;
   --ag-signal-stop-surface: #fef2f2;
   --ag-signal-stop-border: #fecaca;
@@ -32,14 +35,14 @@
   --ag-signal-active: #d97706;
   --ag-signal-active-surface: #fffbeb;
   --ag-signal-active-border: #fde68a;
-  --ag-signal-active-text: #92400e;
+  --ag-signal-active-text: #b45309;
   --ag-signal-pending: #64748b;
   --ag-signal-pending-surface: #f1f5f9;
   --ag-signal-pending-border: #cbd5e1;
   --ag-caution: #f59e0b;
   --ag-caution-surface: #fffbeb;
   --ag-caution-border: #fde68a;
-  --ag-caution-text: #92400e;
+  --ag-caution-text: #b45309;
   --ag-repuesto: #7c3aed;
   --ag-repuesto-surface: #ede9fe;
   --ag-repuesto-text: #5b21b6;
@@ -51,9 +54,9 @@
   --ag-btn-primary-hover: #334155;
   --ag-btn-primary-dark: #d97706;
   --ag-btn-primary-dark-hover: #b45309;
-  --ag-radius: 6px;
-  --ag-radius-lg: 10px;
-  --ag-radius-xl: 14px;
+  --ag-radius: 8px;
+  --ag-radius-lg: 12px;
+  --ag-radius-xl: 16px;
   --ag-shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
   --ag-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
   --ag-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.04);
@@ -62,9 +65,31 @@
   --ag-font-heading: 'Space Grotesk', system-ui, sans-serif;
   --ag-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ag-font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  
+  --ag-s1: 4px;  --ag-s2: 8px;  --ag-s3: 12px; --ag-s4: 16px;
+  --ag-s5: 24px; --ag-s6: 32px; --ag-s7: 48px;
+
+  
+  --ag-r-sm: 8px; --ag-r-md: 12px; --ag-r-lg: 16px; --ag-r-pill: 999px;
+
+  
+  --ag-elev-1: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --ag-elev-2: 0 6px 18px -12px rgba(16, 24, 40, 0.28);
+  --ag-elev-3: 0 24px 48px -28px rgba(16, 24, 40, 0.4);
+  --ag-ring: 0 0 0 3px rgba(217, 119, 6, 0.22);
+
+  
+  --ag-sidebar: #0c1118;
+  --ag-sidebar-text: rgba(255, 255, 255, 0.68);
+  --ag-sidebar-active: #ffffff;
+  --ag-sidebar-w: 256px;
+  --ag-topbar-h: 60px;
+  --ag-gutter: clamp(1rem, 2.4vw, 2rem);
+  --ag-maxw: 1440px;
   --ag-card-shadow: none;
 }
 [data-bs-theme="dark"] {
+  color-scheme: dark;
   --ag-primary: #0f172a;
   --ag-primary-mid: #1e293b;
   --ag-primary-light: #334155;
@@ -85,6 +110,7 @@
   --ag-oil-surface: rgba(245,158,11,0.12);
   --ag-oil-border: rgba(245,158,11,0.25);
   --ag-oil-text: #fbbf24;
+  --ag-oil-contrast: #1a1204;
   --ag-signal-go-surface: rgba(5,150,105,0.15);
   --ag-signal-go-border: rgba(5,150,105,0.3);
   --ag-signal-go-text: #34d399;
@@ -113,6 +139,12 @@
   --ag-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.45), 0 2px 4px -2px rgba(0,0,0,0.3);
   --ag-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5), 0 4px 6px -4px rgba(0,0,0,0.3);
   --ag-card-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  --ag-surface-3: #253449;
+  --ag-border-strong: #364152;
+  --ag-ring: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  --ag-elev-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ag-elev-2: 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+  --ag-elev-3: 0 28px 56px -30px rgba(0, 0, 0, 0.8);
   --ag-border-subtle: #253449;
   --ag-surface-nested: #253449;
 }
@@ -123,11 +155,12 @@ body {
   font-family: var(--ag-font-body);
   background: var(--ag-ground);
   color: var(--ag-text);
-  line-height: 1.55;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
-a { color: var(--ag-signal-active); text-decoration: none; transition: color var(--ag-transition); }
+a { color: var(--ag-oil-text); text-decoration: none; transition: color var(--ag-transition); }
 a:hover { color: var(--ag-oil); }
 ::selection { background: var(--ag-oil); color: var(--ag-text-inverse); }
 .ag-navbar {
@@ -241,7 +274,7 @@ a:hover { color: var(--ag-oil); }
 .ag-btn-ghost svg { width: 14px; height: 14px; }
 .ag-page {
   padding: 2rem 2.5rem;
-  max-width: 1400px;
+  max-width: none;
   margin: 0 auto;
 }
 .ag-page-header {
@@ -760,6 +793,26 @@ html.login-page, html.login-page body {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+.ag-topbar .ag-theme-toggle {
+  position: static;
+  width: 38px;
+  height: 38px;
+  box-shadow: none;
+}
+.ag-topbar-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-r-sm);
+  background: var(--ag-surface);
+  color: var(--ag-text-mid);
+  cursor: pointer;
+  transition: border-color var(--ag-transition), color var(--ag-transition), background var(--ag-transition);
+}
+.ag-topbar-icon:hover { border-color: var(--ag-oil); color: var(--ag-oil); }
+.ag-topbar-icon svg { width: 17px; height: 17px; }
 .ag-theme-toggle {
   position: fixed;
   bottom: 1.25rem;
@@ -1020,3 +1073,16 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .ag-login-form-side { padding: 1.5rem; }
   .ag-flow-steps { overflow-x: auto; }
 }
+
+
+:root[data-bs-theme],
+:root {
+  --text-primary: var(--ag-text-heading);
+  --text-secondary: var(--ag-text-mid);
+  --text-tertiary: var(--ag-text-muted);
+}
+
+
+.ag-brand-mark { width: 28px; height: 28px; flex: 0 0 auto; display: block; }
+.ag-brand-acc { color: var(--ag-oil-text); font-weight: 700; }
+.pu-brand .ag-brand-mark { width: 32px; height: 32px; }

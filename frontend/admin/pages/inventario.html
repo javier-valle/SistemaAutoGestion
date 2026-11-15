@@ -10,12 +10,8 @@
     <title>AutoGestion - Inventario</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261005">
-    <link rel="stylesheet" href="/css/animations.css?v=20261005">
-    <link rel="stylesheet" href="/css/redesign.css?v=20261005">
-    <link rel="stylesheet" href="/css/polish.css?v=20261005">
-    <link rel="stylesheet" href="/css/panels-premium.css?v=20261002">
-    <link rel="stylesheet" href="/css/refresh.css?v=20261029">
+    <link rel="stylesheet" href="/css/styles.css?v=20261129">
+    <link rel="stylesheet" href="/css/admin.css?v=20261129">
     <script>
         (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -248,10 +244,10 @@
     </div>
 
     <div id="themeToggleWrap"></div>
-    <script src="/js/api.js?v=20261006"></script>
-    <script src="/js/animations.js?v=20261005"></script>
-    <script src="/js/ui-kit.js?v=20261005"></script>
-    <script src="/js/confirm-modal.js?v=20261005"></script>
+    <script src="/js/api.js?v=20261129"></script>
+    <script src="/js/animations.js?v=20261129"></script>
+    <script src="/js/ui-kit.js?v=20261129"></script>
+    <script src="/js/confirm-modal.js?v=20261129"></script>
     <script>
         if (!guardPage('inventario')) throw new Error('Acceso denegado');
         document.getElementById('navbar').innerHTML = renderNavbar('inventario');
@@ -262,6 +258,8 @@
             document.getElementById('btnNuevoProducto').hidden = true;
             document.querySelectorAll('[data-rol="edit"]').forEach(t => t.hidden = true);
             document.querySelectorAll('[data-pane="compra"],[data-pane="mermas"],[data-pane="proveedores"]').forEach(p => p.remove());
+            // Las pestañas de esas secciones también salen del DOM: dejarlas sería un botón muerto.
+            document.querySelectorAll('.ag-tab[data-rol="edit"]').forEach(b => b.remove());
         }
         function abrirModal(id) { document.getElementById(id).classList.add('show'); }
         function cerrarModal(id) { document.getElementById(id).classList.remove('show'); }
@@ -428,6 +426,9 @@
         let compraLineas = [];
         let proveedoresCache = [];
         async function loadProveedores() {
+            // Solo ADMIN y ALMACEN gestionan compras: para el mecánico el
+            // endpoint responde 403 y la consola mostraba un error.
+            if (!puedeEditarStock) return;
             try {
                 proveedoresCache = await apiFetch('/proveedores');
                 const sel = document.getElementById('compraProveedor');
@@ -546,7 +547,10 @@
         });
 
         
-        document.getElementById('movimientoForm').addEventListener('submit', async (e) => {
+        // El formulario de mermas/ajustes solo existe para ADMIN y ALMACEN:
+        // el mecánico abre esta página para consultar stock.
+        const movForm = document.getElementById('movimientoForm');
+        if (movForm) movForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
                 await apiFetch('/inventario/movimientos', { method: 'POST', body: JSON.stringify({

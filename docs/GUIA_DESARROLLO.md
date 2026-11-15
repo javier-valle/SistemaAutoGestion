@@ -152,7 +152,57 @@ Regla de la casa: la lógica de cálculo (IGV, folios, kardex, utilidad) lleva p
 antes de tocar la pantalla. Los servicios se prueban con dobles; los flujos completos
 (recepción → OT → comprobante → reportes) se prueban de extremo a extremo.
 
-## 8. Integraciones externas
+## 8. Frontend: estilos y sistema visual
+
+El panel del personal carga **dos hojas**: `frontend/css/styles.css` (tokens y base que
+comparte con el portal) y `frontend/css/admin.css` (todo el panel).
+
+`admin.css` está organizado en seis secciones y el orden importa:
+
+| Sección | Contenido |
+| :-- | :-- |
+| 1 | Animaciones y keyframes |
+| 2 | Rediseño base de superficie |
+| 3 | Pulido de detalle |
+| 4 | Paneles premium (tablas, formularios, tarjetas) |
+| 5 | Refresco de navegación y jerarquía |
+| 6 | Sistema visual v3 (tokens `--v3-*` y componentes) |
+
+Reglas para tocar estilos:
+
+1. **Un solo archivo.** Un cambio visual del panel se hace en `admin.css`; no se crean capas
+   nuevas por encima. Las secciones 1–5 se conservan como historia de la cascada; lo nuevo va
+   en la sección 6 o al final.
+2. **Tokens antes que colores.** Usa `--v3-*` (superficie, texto, borde, acento, radios,
+   espaciado). Si falta un valor, se agrega al bloque `:root` y a su equivalente en
+   `[data-bs-theme="dark"]`; no se escribe un color suelto en el componente.
+3. **No se renombra el HTML.** El sistema v3 estiliza las clases existentes (`ag-page`,
+   `ag-section`, `ag-table`, `ag-modal-overlay`…), así que el JS y las páginas siguen igual.
+4. **Modales.** `.ag-modal-overlay` está oculto por defecto y se muestra con `.show`,
+   `.is-open` o `[open]`. Si un modal aparece abierto al cargar, falta esa clase, no el CSS.
+5. **Caché.** Al cambiar `admin.css` o `api.js`, sube el `?v=` de las páginas para que el
+   navegador y el service worker no sirvan la versión anterior. `sw.js` tiene su propia lista
+   de precarga: si un archivo se renombra, se actualiza ahí también.
+
+El portal del cliente conserva su hoja (`portal-ui.css`) y su maquetación, pero **ya no tiene
+paleta propia**: sus variables `--pu-*` apuntan a los tokens `--ag-*` de `styles.css` y sus
+páginas arrancan el tema igual que el panel (script `ag-theme` + `data-bs-theme`). Así todo el
+sistema comparte superficie, texto, borde, acento ámbar y estados en claro y oscuro, sin
+duplicar valores. Si hace falta un color nuevo, se agrega como token en `styles.css` (claro y
+oscuro) y se consume desde las dos hojas.
+
+Regla de acento: hay **un solo ámbar** en el sistema (`--ag-oil`). Los botones usan relleno
+ámbar con texto oscuro (`#1a1204`) para mantener contraste; no se introducen degradados ni
+naranjas alternativos.
+
+Verificación rápida después de tocar estilos: abrir una página de cada tipo (Recepción,
+dashboard, reportes, panel del mecánico y acceso del portal) en claro y oscuro, comprobar que
+no hay desbordamiento horizontal y que los formularios no bajan de su ancho legible.
+
+La revisión que originó este esquema, con hallazgos y pendientes, está en
+[AUDITORIA_INTEGRAL_2026-11.md](AUDITORIA_INTEGRAL_2026-11.md).
+
+## 9. Integraciones externas
 
 `ConsultaDocumentoService` recorre una lista de proveedores que implementan
 `ProveedorDocumento` (Strategy): consulta DNI y RUC contra fuentes públicas y, si todas

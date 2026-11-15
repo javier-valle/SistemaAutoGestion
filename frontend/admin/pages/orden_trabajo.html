@@ -10,12 +10,8 @@
     <title>AutoGestion - Ordenes de Trabajo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261005">
-    <link rel="stylesheet" href="/css/animations.css?v=20261005">
-    <link rel="stylesheet" href="/css/redesign.css?v=20261005">
-    <link rel="stylesheet" href="/css/polish.css?v=20261005">
-    <link rel="stylesheet" href="/css/panels-premium.css?v=20261002">
-    <link rel="stylesheet" href="/css/refresh.css?v=20261029">
+    <link rel="stylesheet" href="/css/styles.css?v=20261129">
+    <link rel="stylesheet" href="/css/admin.css?v=20261129">
     <script>
         (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -52,6 +48,8 @@
                 </form>
             </div>
         </div>
+        <p class="ag-sr-only" id="kanbanLive" aria-live="polite"></p>
+        <p class="ag-text-muted ag-text-sm" style="margin:0 0 .6rem;">Arrastra una tarjeta a la columna siguiente para avanzar el estado, o usa el botón de la tarjeta (también con teclado).</p>
         <div class="ag-kanban" id="kanban"></div>
     </div>
     <div class="ag-modal-overlay" id="modalProducto">
@@ -77,10 +75,10 @@
         </div>
     </div>
     <div id="themeToggleWrap"></div>
-    <script src="/js/api.js?v=20261006"></script>
-    <script src="/js/animations.js?v=20261005"></script>
-    <script src="/js/ui-kit.js?v=20261005"></script>
-    <script src="/js/confirm-modal.js?v=20261005"></script>
+    <script src="/js/api.js?v=20261129"></script>
+    <script src="/js/animations.js?v=20261129"></script>
+    <script src="/js/ui-kit.js?v=20261129"></script>
+    <script src="/js/confirm-modal.js?v=20261129"></script>
     <script>
         if (!guardPage('orden_trabajo')) throw new Error('Acceso denegado');
         document.getElementById('navbar').innerHTML = renderNavbar('orden_trabajo');
@@ -188,7 +186,7 @@
         function tarjeta(ot) {
             const puede = puedeAvanzar && SIG[ot.estado];
             return `
-            <div class="ag-state-card sc-${(ot.estado || '').toLowerCase()}">
+            <div class="ag-state-card sc-${(ot.estado || '').toLowerCase()}" data-ot="${ot.id}" data-estado="${ot.estado}" draggable="${puede ? 'true' : 'false'}" tabindex="0" role="group" aria-label="OT ${ot.id}, ${ot.estado.replace(/_/g, ' ').toLowerCase()}, ${ot.vehiculoPlaca || 'sin placa'}">
                 <div class="ag-d-flex ag-justify-between ag-align-center" style="gap:0.4rem;">
                     <span class="sc-id">#${ot.id}</span>
                     <span class="sc-meta">${formatDate(ot.fechaCreacion)}</span>
@@ -209,20 +207,67 @@
             const k = document.getElementById('kanban');
             k.innerHTML = COLUMNAS.map(col => {
                 const items = todasOT.filter(o => o.estado === col.estado && otCoincide(o, q));
-                return `<div class="ag-kanban-col">
+                return `<div class="ag-kanban-col" data-col="${col.estado}">
                     <div class="ag-kanban-colhead"><b>${col.titulo}</b><span class="ag-kanban-count">${items.length}</span></div>
                     <div class="ag-kanban-cards">${items.length ? items.map(tarjeta).join('') : '<p class="ag-text-muted ag-text-sm" style="text-align:center; padding:0.5rem;">Vacío</p>'}</div>
                 </div>`;
             }).join('');
         }
         document.getElementById('otSearch').addEventListener('input', () => { clearTimeout(debounceT); debounceT = setTimeout(pintarKanban, 200); });
+
+        /* Arrastrar y soltar: solo se permite la transición válida del flujo,
+           así el tablero nunca propone un salto que la API rechazaría. */
+        let dragOT = null;
+        const kanbanEl = document.getElementById('kanban');
+        const kanbanLive = document.getElementById('kanbanLive');
+        function anunciar(msg) {
+            if (!kanbanLive) return;
+            kanbanLive.textContent = '';
+            setTimeout(() => { kanbanLive.textContent = msg; }, 30);
+        }
+        kanbanEl.addEventListener('dragstart', (e) => {
+            const card = e.target.closest('[data-ot]');
+            if (!card || card.getAttribute('draggable') !== 'true') { e.preventDefault(); return; }
+            dragOT = { id: card.dataset.ot, estado: card.dataset.estado };
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', card.dataset.ot); } catch (_) {  }
+            card.classList.add('is-dragging');
+        });
+        kanbanEl.addEventListener('dragend', (e) => {
+            dragOT = null;
+            e.target.closest('[data-ot]')?.classList.remove('is-dragging');
+            kanbanEl.querySelectorAll('.is-drop-ok').forEach(c => c.classList.remove('is-drop-ok'));
+        });
+        kanbanEl.addEventListener('dragover', (e) => {
+            const col = e.target.closest('[data-col]');
+            if (!col || !dragOT || SIG[dragOT.estado] !== col.dataset.col) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            col.classList.add('is-drop-ok');
+        });
+        kanbanEl.addEventListener('dragleave', (e) => {
+            const col = e.target.closest('[data-col]');
+            if (col) col.classList.remove('is-drop-ok');
+        });
+        kanbanEl.addEventListener('drop', (e) => {
+            const col = e.target.closest('[data-col]');
+            if (!col || !dragOT) return;
+            e.preventDefault();
+            const destino = col.dataset.col;
+            if (SIG[dragOT.estado] !== destino) {
+                anunciar('No se puede mover a esa columna: el estado avanza de uno en uno.');
+                toast('Ese salto no es válido: la OT avanza de uno en uno.', 'warning');
+                return;
+            }
+            avanzarOT(parseInt(dragOT.id), destino);
+        });
         async function avanzarOT(id, ne) {
             const cierra = ne === 'FINALIZADA';
             const msg = cierra
                 ? `Finalizar la OT #${id}? Se habilita el cobro y la recepción pasa a FINALIZADA.`
                 : `Pasar la OT #${id} a ${ne.replace(/_/g, ' ')}?`;
             if (!(await confirmarAccion(msg, { tipo: cierra ? 'danger' : 'primary' }))) return;
-            try { await apiFetch(`/ordenes-trabajo/${id}/estado`, { method: 'PUT', body: JSON.stringify({ estado: ne }) }); toast(`OT #${id} → ${ne.replace(/_/g, ' ')}`, 'success'); loadOrdenes(); }
+            try { await apiFetch(`/ordenes-trabajo/${id}/estado`, { method: 'PUT', body: JSON.stringify({ estado: ne }) }); toast(`OT #${id} → ${ne.replace(/_/g, ' ')}`, 'success'); anunciar(`OT ${id} movida a ${ne.replace(/_/g, ' ').toLowerCase()}.`); loadOrdenes(); }
             catch (e) { toast('Error: ' + e.message, 'danger'); }
         }
         function abrirModalProducto(otId) { document.getElementById('otIdProducto').value = otId; abrirModal('modalProducto'); }

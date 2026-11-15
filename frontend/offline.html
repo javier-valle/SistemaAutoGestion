@@ -3,148 +3,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sin Conexión - Autogestión</title>
-  <meta name="theme-color" content="#6366f1">
+  <title>Sin conexión · Autogestión</title>
+  <meta name="theme-color" content="#d97706">
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/design-system/tokens.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/styles.css?v=20261129">
+  <script>
+    (function () {
+      var t = localStorage.getItem('ag-theme') || 'system';
+      if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-bs-theme', t);
+    })();
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif); 
-      background: var(--bg-primary); 
-      color: var(--text-primary);
-      min-height: 100vh; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      padding: var(--space-4); 
+    body {
+      font-family: var(--ag-font-body);
+      background: var(--ag-ground);
+      color: var(--ag-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--ag-s4);
+      line-height: 1.6;
     }
-    .container { 
-      background: var(--surface-1); 
-      padding: var(--space-8); 
-      border-radius: var(--radius-xl); 
-      box-shadow: var(--shadow-xl); 
-      max-width: 400px; 
-      width: 100%; 
-      text-align: center; 
-      border: 1px solid var(--border-light);
+    .container {
+      background: var(--ag-surface);
+      padding: var(--ag-s6);
+      border-radius: var(--ag-r-lg);
+      border: 1px solid var(--ag-border);
+      box-shadow: var(--ag-elev-2);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
     }
-    .icon { 
-      font-size: 4rem; 
-      margin-bottom: var(--space-4); 
-      animation: pulse 2s infinite;
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--ag-s4);
+      border-radius: var(--ag-r-md);
+      background: var(--ag-oil-surface);
+      border: 1px solid var(--ag-oil-border);
+      color: var(--ag-oil-text);
     }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+    .icon svg { width: 30px; height: 30px; }
+    h1 {
+      font-family: var(--ag-font-heading);
+      letter-spacing: -0.015em;
+      font-size: 1.45rem;
+      margin: 0 0 var(--ag-s2);
+      color: var(--ag-text-heading);
     }
-    h1 { 
-      color: var(--text-primary); 
-      margin-bottom: var(--space-2); 
-      font-size: var(--font-size-2xl);
-      font-weight: var(--font-weight-bold);
+    p {
+      color: var(--ag-text-muted);
+      margin: 0 0 var(--ag-s5);
+      font-size: 0.92rem;
     }
-    p { 
-      color: var(--text-secondary); 
-      margin-bottom: var(--space-6); 
-      line-height: var(--line-height-relaxed);
+    .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ag-s3); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--ag-oil);
+      color: var(--ag-oil-contrast);
+      border: 0;
+      min-height: 42px;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--ag-r-sm);
+      font: 600 0.88rem var(--ag-font-body);
+      cursor: pointer;
+      transition: background var(--ag-transition), transform var(--ag-transition);
     }
-    .btn { 
-      background: var(--bg-brand); 
-      color: var(--text-inverse); 
-      border: none; 
-      padding: var(--space-3) var(--space-6); 
-      border-radius: var(--radius-lg); 
-      font-size: var(--font-size-base); 
-      font-weight: var(--font-weight-semibold); 
-      cursor: pointer; 
-      transition: all var(--transition-fast);
-      font-family: inherit;
+    .btn:hover { background: var(--ag-oil-hover); transform: translateY(-1px); }
+    .btn:focus-visible { outline: none; box-shadow: var(--ag-ring); }
+    .secondary {
+      background: transparent;
+      color: var(--ag-text-mid);
+      border: 1px solid var(--ag-border);
     }
-    .btn:hover { 
-      background: var(--bg-brand-hover); 
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-    }
-    .btn:focus-visible {
-      outline: none;
-      box-shadow: var(--shadow-focus);
-    }
-    .secondary { 
-      background: transparent; 
-      color: var(--text-brand); 
-      border: 1px solid var(--border-focus); 
-      margin-left: var(--space-3);
-    }
-    .secondary:hover {
-      background: var(--bg-brand-light);
-    }
+    .secondary:hover { background: var(--ag-surface-nested); color: var(--ag-text); }
     .features {
-      margin-top: var(--space-8);
-      padding-top: var(--space-6);
-      border-top: 1px solid var(--border-light);
+      margin-top: var(--ag-s6);
+      padding-top: var(--ag-s5);
+      border-top: 1px solid var(--ag-border);
       text-align: left;
     }
     .features h3 {
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-semibold);
-      color: var(--text-tertiary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ag-text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: var(--space-3);
+      letter-spacing: 0.09em;
+      margin: 0 0 var(--ag-s3);
     }
     .feature-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--space-3);
+      gap: var(--ag-s3);
     }
     .feature-item {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-3);
-      background: var(--surface-2);
-      border-radius: var(--radius-lg);
-      font-size: var(--font-size-sm);
-      color: var(--text-secondary);
+      gap: var(--ag-s2);
+      padding: var(--ag-s3);
+      background: var(--ag-surface-nested);
+      border-radius: var(--ag-r-sm);
+      font-size: 0.82rem;
+      color: var(--ag-text-mid);
     }
-    .feature-icon {
-      font-size: 1.25rem;
-    }
+    .feature-icon { color: var(--ag-oil-text); display: inline-grid; place-items: center; }
+    .feature-icon svg { width: 16px; height: 16px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="icon">📡</div>
-    <h1>Sin Conexión</h1>
-    <p>No hay conexión a internet disponible. Algunas funciones pueden no estar disponibles mientras estés offline.</p>
-    
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3);">
-      <button class="btn" onclick="window.location.reload()">
-        🔄 Reintentar Conexión
-      </button>
-      <button class="btn secondary" onclick="navigator.serviceWorker.controller?.postMessage({type: 'CHECK_ONLINE'})">
-        Verificar Estado
-      </button>
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.3a10.5 10.5 0 0 1 14 0"/><path d="M8.2 15.8a6 6 0 0 1 7.6 0"/><line x1="12" y1="19.5" x2="12" y2="19.5"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+    </div>
+    <h1>Sin conexión</h1>
+    <p>No hay conexión a internet. Algunas funciones no estarán disponibles hasta que vuelvas a estar en línea.</p>
+
+    <div class="acciones">
+      <button class="btn" onclick="window.location.reload()">Reintentar conexión</button>
+      <button class="btn secondary" onclick="navigator.serviceWorker.controller?.postMessage({type: 'CHECK_ONLINE'})">Verificar estado</button>
     </div>
 
     <div class="features">
-      <h3>Disponible Offline</h3>
+      <h3>Disponible sin conexión</h3>
       <div class="feature-list">
         <div class="feature-item">
-          <span class="feature-icon">📋</span>
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h9a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8z"/><path d="M9 4v4H5"/><path d="M8.5 13h7M8.5 16.5h4"/></svg></span>
           <span>Ver órdenes guardadas</span>
         </div>
         <div class="feature-item">
-          <span class="feature-icon">📄</span>
-          <span>Comprobantes cacheados</span>
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <span>Comprobantes en caché</span>
         </div>
         <div class="feature-item">
-          <span class="feature-icon">🚗</span>
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5V9l1.6-4h12.8L20 9v7.5"/><path d="M4 16.5h16"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span>
           <span>Historial de vehículos</span>
         </div>
         <div class="feature-item">
-          <span class="feature-icon">📊</span>
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="6"/><line x1="16" y1="20" x2="16" y2="14"/><line x1="22" y1="20" x2="22" y2="9"/></svg></span>
           <span>Dashboard básico</span>
         </div>
       </div>
@@ -152,39 +155,30 @@
   </div>
 
   <script>
-    // Verificar conexión periódicamente
     function checkOnline() {
       fetch('/', { method: 'HEAD', cache: 'no-cache' })
         .then(() => {
           document.body.innerHTML = `
             <div class="container">
-              <div class="icon">✅</div>
-              <h1>¡Conexión Restablecida!</h1>
-              <p>La conexión a internet ha vuelto. Redirigiendo al portal...</p>
-              <button class="btn" onclick="window.location.href='/'">Ir al Portal</button>
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <h1>Conexión restablecida</h1>
+              <p>Volviste a estar en línea. Te llevamos al portal.</p>
+              <button class="btn" onclick="window.location.href='/'">Ir al portal</button>
             </div>
           `;
         })
-        .catch(() => {
-          // Seguir offline
-        });
+        .catch(() => { /* sigue offline */ });
     }
 
-    // Verificar al cargar
     checkOnline();
-
-    // Verificar cada 30 segundos
     setInterval(checkOnline, 30000);
-
-    // Escuchar evento online
     window.addEventListener('online', checkOnline);
 
-    // Manejar mensaje del SW
     if (navigator.serviceWorker) {
       navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'ONLINE') {
-          checkOnline();
-        }
+        if (event.data && event.data.type === 'ONLINE') checkOnline();
       });
     }
   </script>

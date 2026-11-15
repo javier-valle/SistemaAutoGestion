@@ -51,7 +51,7 @@
 
     bar.innerHTML =
       '<a class="pu-brand" href="' + (logueado ? '/portal/estado.html' : '/') + '" aria-label="AutoGestión, inicio">' +
-        '<i aria-hidden="true">AG</i><span>AutoGestión</span>' +
+        '<svg class="ag-brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="13" fill="#d97706"/><path d="M15 34 24 14 33 34" fill="none" stroke="#0b1120" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 27h8.8" stroke="#0b1120" stroke-width="4.2" stroke-linecap="round"/></svg><span>Auto<b class="ag-brand-acc">Gestión</b></span>' +
       '</a>' +
       '<nav class="pu-nav" aria-label="Navegación del portal">' + nav + '</nav>' +
       (logueado

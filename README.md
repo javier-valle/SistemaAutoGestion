@@ -22,6 +22,9 @@ Interfaz de estilo industrial (acero, aceite, señalización), modo oscuro y ani
 > [!TIP]
 > **Arranque en 30 segundos:** `cp .env.example .env && docker compose up --build` → abre http://localhost:5501/ (cliente) o http://localhost:5501/admin/ (personal).
 
+> [!NOTE]
+> **Estado verificado (15-11-2026):** el stack completo se levantó con Docker y PostgreSQL 16; Flyway aplicó las 12 migraciones desde una base vacía, `mvn -B test` en contenedor dio **160 pruebas / 0 fallos** y se probaron los cuatro roles, los permisos por rol, las exportaciones PDF/Excel y el portal público contra datos reales. El detalle está en la sección 8 de [`docs/AUDITORIA_INTEGRAL_2026-11.md`](docs/AUDITORIA_INTEGRAL_2026-11.md).
+
 ![](readme-assets/divider.svg)
 
 ## 📑 Contenido
@@ -125,7 +128,7 @@ SistemaAutoGestion/
     │       ├── tutorial.html          (tutorial interactivo)
     │       ├── acceso_denegado.html   (error 403)
     │       └── politicas/index.html   (índice de políticas)
-    ├── css/                       (compartido: styles, animations, redesign, polish, panels-premium)
+        ├── css/                       (styles.css = base compartida · admin.css = panel del personal)
     └── js/
         ├── api.js                 (cliente API del PERSONAL, permisos por rol)
         ├── portal-api.js          (cliente API del CLIENTE, token en sessionStorage)
@@ -627,6 +630,32 @@ Clic en el botón flotante (esquina inferior derecha) para ciclar entre:
 - **Oscuro**
 
 La preferencia se guarda en `localStorage`.
+
+### Sistema visual del panel (`css/admin.css`)
+
+El panel del personal carga solo dos hojas: `styles.css` (tokens y base que
+comparte con el portal) y `admin.css` (todo el panel). `admin.css` conserva en sus
+secciones 1–5 las capas que antes se pedían por separado y añade en la sección 6
+el sistema v3, de modo que un ajuste visual se hace en un único archivo.
+
+- **Tokens `--v3-*`:** espaciado en base 4, radios, elevación, superficies,
+  texto y acento; el modo oscuro se resuelve con `[data-bs-theme="dark"]`.
+- **Estructura:** barra superior fija con desenfoque, menú lateral agrupado por
+  dominio (Operación, Taller, Caja, Almacén, Gestión, Ayuda) con indicador de
+  página activa y estado colapsado persistente.
+- **Componentes:** indicadores, secciones, tarjetas, tablas con encabezado fijo,
+  formularios con foco visible, botones, insignias, avisos, pestañas, modales,
+  avisos flotantes, estados vacíos y esqueletos de carga.
+- **Responsive:** 4 → 2 → 1 columna, cajón lateral con velo en móvil, tablas con
+  desplazamiento propio y modales a pantalla completa. Sin desbordamiento
+  horizontal entre 390 y 1440 px.
+- **Accesibilidad:** enlace «Saltar al contenido» inyectado desde `api.js`,
+  foco visible, y respeto a `prefers-reduced-motion`.
+- **Impresión:** se ocultan navegación, avisos y ayudas, y las tarjetas no se
+  cortan entre páginas.
+
+El detalle de la revisión, con hallazgos, correcciones y pendientes, está en
+[`docs/AUDITORIA_INTEGRAL_2026-11.md`](docs/AUDITORIA_INTEGRAL_2026-11.md).
 
 ### Animaciones
 

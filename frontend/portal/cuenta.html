@@ -8,18 +8,21 @@
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=4">
+<link rel="stylesheet" href="/css/styles.css?v=20261129">
+<link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
 <script src="/js/portal-ui.js?v=5" defer></script>
 <style>
   .ct-dato { display:flex; justify-content:space-between; gap:1rem; padding:0.55rem 0; border-bottom:1px solid rgba(148,163,184,0.18); font-size:0.9rem; }
   .ct-dato:last-child { border-bottom:0; }
-  .ct-dato span:first-child { color:var(--pu-mut); }
+  .ct-dato span:first-child { color:var(--ag-text-muted); }
   .ct-riesgo { border:1px solid rgba(248,113,113,0.45); border-radius:12px; padding:1.1rem 1.25rem; background:rgba(248,113,113,0.06); margin-top:1rem; }
-  .ct-riesgo h2 { color:var(--pu-err); }
-  .ct-lista { margin:0.5rem 0 1rem; padding-left:1.1rem; font-size:0.86rem; color:var(--pu-mut); line-height:1.55; }
+  .ct-riesgo h2 { color:var(--ag-signal-stop); }
+  .ct-lista { margin:0.5rem 0 1rem; padding-left:1.1rem; font-size:0.86rem; color:var(--ag-text-muted); line-height:1.55; }
   .pu-dialog input { width:100%; margin-top:0.5rem; }
 </style>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -49,10 +52,10 @@
       <li>Los comprobantes y órdenes ya emitidos se conservan sin tus datos personales, por obligación contable.</li>
     </ul>
     <div class="pu-alert" id="ctAlerta" role="alert"></div>
-    <button type="button" class="pu-btn" id="ctEliminar" style="background:var(--pu-err);color:#2a0a10 !important;">Eliminar mi cuenta</button>
+    <button type="button" class="pu-btn" id="ctEliminar" style="background:var(--ag-signal-stop);color:#2a0a10 !important;">Eliminar mi cuenta</button>
   </section>
 </main>
-<script src="/js/portal-api.js?v=4"></script>
+<script src="/js/portal-api.js?v=5"></script>
 <script>
 portalGuard();
 
@@ -97,7 +100,7 @@ function abrirConfirmacion() {
       '</div>' +
       '<div class="dlg-foot">' +
         '<button type="button" class="pu-btn pu-btn-secondary" id="ctCancelar">Mejor no</button>' +
-        '<button type="button" class="pu-btn" id="ctConfirmarBtn" disabled style="background:var(--pu-err);color:#2a0a10 !important;">Sí, eliminar mi cuenta</button>' +
+        '<button type="button" class="pu-btn" id="ctConfirmarBtn" disabled style="background:var(--ag-signal-stop);color:#2a0a10 !important;">Sí, eliminar mi cuenta</button>' +
       '</div>';
     document.body.appendChild(dlg);
     const input = dlg.querySelector('#ctConfirmar');

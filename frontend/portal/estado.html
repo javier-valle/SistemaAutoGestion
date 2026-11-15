@@ -15,8 +15,12 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/design-system/tokens.css">
-  <link rel="stylesheet" href="/css/styles.css?v=3">
-  <link rel="stylesheet" href="/css/portal-ui.css?v=3">
+  <link rel="stylesheet" href="/css/styles.css?v=20261129">
+  <link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
+    <script src="/js/portal-ui.js?v=5" defer></script>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -62,20 +66,27 @@
       <div class="pu-stat"><b id="n-ordenes">–</b><span>Órdenes en total</span></div>
     </div>
 
-    <!-- Push Notifications Section -->
-    <section class="pd-card" id="push-notifications-container" hidden data-vapid-key="BGTKiwfzm3i4EpxVMo_s1P53vNaZWvn8zuu_REvW4BUp4BcJGZ3_f7KGP2ui58jnjnoCRm2VOI2FjsHlwGfGiYU">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 200px;">
-          <div style="width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--color-primary-100); color: var(--color-primary-700); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🔔</div>
+    
+    <section class="pd-card pu-push" id="push-notifications-container" hidden data-vapid-key="BGTKiwfzm3i4EpxVMo_s1P53vNaZWvn8zuu_REvW4BUp4BcJGZ3_f7KGP2ui58jnjnoCRm2VOI2FjsHlwGfGiYU">
+      <div class="pu-push-row">
+        <div class="pu-push-main">
+          <span class="pu-push-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </span>
           <div>
-            <strong style="font-size: var(--font-size-base); color: var(--text-primary);">Notificaciones Push</strong>
-            <p id="push-status-text" class="push-status-text push-status--unsubscribed" style="margin: 2px 0 0; font-size: var(--font-size-sm); color: var(--text-secondary);">🔕 No suscrito a notificaciones</p>
-            <p id="push-permission-status" class="push-permission push-permission--default" style="margin: 2px 0 0; font-size: var(--font-size-xs); color: var(--text-tertiary);">🔔 Permiso pendiente - click en "Suscribirme" para permitir</p>
+            <strong class="pu-push-title">Notificaciones push</strong>
+            <p id="push-status-text" class="push-status-text" aria-live="polite">No suscrito a notificaciones</p>
+            <p id="push-permission-status" class="push-permission">Permiso pendiente: pulsa «Suscribirme» para permitirlo.</p>
           </div>
         </div>
-        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
-          <button type="button" class="pu-btn" id="push-subscribe-btn">🔔 Suscribirme</button>
-          <button type="button" class="pu-btn pu-btn-secondary" id="push-unsubscribe-btn" hidden>🔕 Desuscribirme</button>
+        <div class="pu-push-actions">
+          <button type="button" class="pu-btn" id="push-subscribe-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span data-push-label>Suscribirme</span>
+          </button>
+          <button type="button" class="pu-btn pu-btn-secondary" id="push-unsubscribe-btn" hidden>
+            <span data-push-label>Desuscribirme</span>
+          </button>
         </div>
       </div>
     </section>
@@ -172,7 +183,7 @@
   </div>
 </main>
 
-<script src="/js/portal-api.js?v=3"></script>
+<script src="/js/portal-api.js?v=5"></script>
 <script>
 (function () {
   'use strict';

@@ -3,8 +3,8 @@
  * Importa tokens y componentes
  */
 
-// Importar tokens CSS
-import './tokens.css';
+// Los tokens CSS se cargan con <link> en cada página (importar un .css
+// como módulo lo descarga con MIME text/css y el navegador lo rechaza).
 
 // Importar componentes
 import './components.js';

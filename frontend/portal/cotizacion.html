@@ -8,43 +8,46 @@
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=3">
+<link rel="stylesheet" href="/css/styles.css?v=20261129">
+<link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
 <style>
   .pu-quote { margin-bottom: 1rem; }
   .pu-quote-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .pu-quote-head h2 { margin: .45rem 0 .15rem; font-size: 1.08rem; }
-  .pu-quote-meta { color: var(--pu-mut); font-size: .78rem; margin: .15rem 0; }
+  .pu-quote-meta { color: var(--ag-text-muted); font-size: .78rem; margin: .15rem 0; }
   .pu-quote-total { text-align: right; min-width: 150px; }
-  .pu-quote-total small { display: block; color: var(--pu-mut); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
-  .pu-quote-total b { display: block; font: 700 1.35rem var(--pu-head); color: var(--pu-amber-2); }
-  .pu-quote-total span { color: var(--pu-mut); font-size: .7rem; }
-  .pu-quote-diag { font-size: .86rem; color: var(--pu-txt-2); line-height: 1.55; margin: .2rem 0; }
-  .pu-quote-detail { border-top: 1px solid var(--pu-line); padding-top: .7rem; }
-  .pu-quote-detail summary { cursor: pointer; color: var(--pu-amber-2); font-size: .82rem; font-weight: 600; }
-  .pu-quote-detail h3 { font-size: .8rem; color: var(--pu-mut); text-transform: uppercase; letter-spacing: .08em; margin: 1rem 0 .4rem; }
+  .pu-quote-total small { display: block; color: var(--ag-text-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+  .pu-quote-total b { display: block; font: 700 1.35rem var(--ag-font-heading); color: var(--ag-oil); }
+  .pu-quote-total span { color: var(--ag-text-muted); font-size: .7rem; }
+  .pu-quote-diag { font-size: .86rem; color: var(--ag-text-mid); line-height: 1.55; margin: .2rem 0; }
+  .pu-quote-detail { border-top: 1px solid var(--ag-border); padding-top: .7rem; }
+  .pu-quote-detail summary { cursor: pointer; color: var(--ag-oil); font-size: .82rem; font-weight: 600; }
+  .pu-quote-detail h3 { font-size: .8rem; color: var(--ag-text-muted); text-transform: uppercase; letter-spacing: .08em; margin: 1rem 0 .4rem; }
   .pu-quote-table { overflow-x: auto; }
   .pu-quote-table table { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 520px; }
-  .pu-quote-table th { text-align: left; color: var(--pu-mut); font-weight: 600; padding: .45rem .5rem; border-bottom: 1px solid var(--pu-line); }
-  .pu-quote-table td { padding: .5rem; border-bottom: 1px solid var(--pu-line); color: var(--pu-txt-2); }
+  .pu-quote-table th { text-align: left; color: var(--ag-text-muted); font-weight: 600; padding: .45rem .5rem; border-bottom: 1px solid var(--ag-border); }
+  .pu-quote-table td { padding: .5rem; border-bottom: 1px solid var(--ag-border); color: var(--ag-text-mid); }
   .pu-quote-table td:last-child, .pu-quote-table th:last-child { text-align: right; white-space: nowrap; }
   .pu-quote-actions { margin-top: .3rem; }
-  .pu-badge.is-info { border-color: rgba(96, 165, 250, .35); background: var(--pu-info-dim); color: #d8e9ff; }
+  .pu-badge.is-info { border-color: rgba(96, 165, 250, .35); background: var(--ag-insumo-surface); color: #d8e9ff; }
   .pu-sol-form { display: grid; gap: .85rem; margin-top: .9rem; }
   .pu-sol-form .pu-btn { justify-self: start; }
   .pu-sol-list { display: grid; gap: .7rem; }
-  .pu-sol { border: 1px solid var(--pu-line); border-radius: 12px; padding: .85rem .95rem; background: rgba(255,255,255,.02); }
+  .pu-sol { border: 1px solid var(--ag-border); border-radius: 12px; padding: .85rem .95rem; background: rgba(255,255,255,.02); }
   .pu-sol-head { display: flex; justify-content: space-between; gap: .6rem; align-items: center; flex-wrap: wrap; }
-  .pu-sol-head small { color: var(--pu-mut); font-size: .72rem; }
-  .pu-sol p { margin: .45rem 0 0; color: var(--pu-txt-2); font-size: .84rem; line-height: 1.55; }
-  .pu-sol .pu-sol-nota { border-left: 2px solid var(--pu-amber-2); padding-left: .65rem; color: var(--pu-mut); }
+  .pu-sol-head small { color: var(--ag-text-muted); font-size: .72rem; }
+  .pu-sol p { margin: .45rem 0 0; color: var(--ag-text-mid); font-size: .84rem; line-height: 1.55; }
+  .pu-sol .pu-sol-nota { border-left: 2px solid var(--ag-oil); padding-left: .65rem; color: var(--ag-text-muted); }
   @media (max-width: 640px) {
     .pu-quote-head { flex-direction: column; }
     .pu-quote-total { text-align: left; }
     .pu-sol-form .pu-btn { width: 100%; justify-self: stretch; }
   }
 </style>
-<script src="/js/portal-ui.js?v=3" defer></script>
+<script src="/js/portal-ui.js?v=4" defer></script>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -129,7 +132,7 @@
   </div>
 </dialog>
 
-<script src="/js/portal-api.js?v=3"></script>
+<script src="/js/portal-api.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -268,7 +271,7 @@
       : 'El taller no continuará con esta cotización. Si fue un error, podrás contactar al taller para revisarlo.';
     const confirmar = $('dlgConfirmar');
     confirmar.textContent = aprobar ? 'Sí, aprobar' : 'Sí, rechazar';
-    confirmar.style.background = aprobar ? '' : 'var(--pu-err)';
+    confirmar.style.background = aprobar ? '' : 'var(--ag-signal-stop)';
     confirmar.style.color = aprobar ? '' : '#2a0a10';
     $('dlgAccion').showModal();
   }

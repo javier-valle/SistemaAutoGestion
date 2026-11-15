@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=3">
-<script src="/js/portal-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="/css/styles.css?v=20261129">
+<link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
+<script src="/js/portal-ui.js?v=4" defer></script>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -35,14 +38,14 @@
 
   <section class="pd-card" style="margin-top:1rem;" aria-labelledby="llegada-titulo">
     <h2 id="llegada-titulo">Cuando llegues al taller</h2>
-    <ol style="margin:0;padding-left:1.2rem;color:var(--pu-txt-2);font-size:.87rem;line-height:1.7;">
+    <ol style="margin:0;padding-left:1.2rem;color:var(--ag-text-mid);font-size:.87rem;line-height:1.7;">
       <li>Recepción registra tu documento, la placa y el problema reportado.</li>
       <li>Un mecánico revisa el vehículo y se prepara la cotización.</li>
       <li>Cuando la reparación termine, verás la orden como <strong>Finalizada</strong> en tu panel.</li>
     </ol>
   </section>
 </main>
-<script src="/js/portal-api.js?v=3"></script>
+<script src="/js/portal-api.js?v=4"></script>
 <script>portalGuard();</script>
 </body>
 </html>

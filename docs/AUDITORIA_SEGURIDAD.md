@@ -6,7 +6,7 @@
 | Stack | Spring Boot 3 · PostgreSQL 16 · H2 en pruebas · frontend HTML/JS |
 | Fecha del informe | 12 de noviembre de 2026 |
 | Alcance | Autenticación, autorización, sesiones, validación de entradas e inyección SQL |
-| Resultado | 3 hallazgos corregidos · 5 controles en verde · 1 pendiente heredado |
+| Resultado | 3 hallazgos corregidos · 5 controles en verde · pruebas heredadas ejecutadas (160/160) |
 
 > **Veredicto:** el sistema resiste la inyección SQL y la autenticación del personal. Los tres huecos encontrados compartían el mismo patrón —control en la pantalla, no en el servidor— y quedaron cerrados en el servidor.
 
@@ -181,6 +181,7 @@ Nueva anotación `@SinHtml` con `SinHtmlValidator`, apoyada en `TextoPlano.conti
 | `SinHtmlValidatorTest` | Etiquetas, `javascript:` y texto legítimo | 5 pruebas, 0 fallos |
 | Revisión de llamadores | Controlador, servicios y pruebas con las firmas nuevas | Sin rutas sin control |
 | Render del informe | Todas las páginas del PDF | Sin texto fuera de marco |
+| `SecurityIT` y `ErrorHandlingSecurityTest` | Reparadas en el código y **ejecutadas** | En verde: `mvn -B test` en contenedor Maven → 160 pruebas, 0 fallos (ver informe integral, sección 8) |
 
 ## 9. Archivos tocados
 
@@ -198,8 +199,7 @@ Nueva anotación `@SinHtml` con `SinHtmlValidator`, apoyada en `TextoPlano.conti
 ## 10. Pendientes recomendados
 
 | Pendiente | Motivo | Prioridad |
-| :-- | :-- | :--: |
-| Reparar `SecurityIT` y `ErrorHandlingSecurityTest` | Fallan por defectos de las propias pruebas: `clienteToken` sin asignar, límite de intentos en 1000 y expectativa XSS desactualizada | Alta |
+| :-- | :-- | :--: | Repetir las pruebas de seguridad en un entorno con Maven | Ya se ejecutaron una vez (`160 pruebas, 0 fallos` con el contenedor `maven:3.9-eclipse-temurin-21`), pero conviene hacerlo antes de cada entrega: esta máquina no tiene Maven ni wrapper | Media |
 | Pruebas de integración de logout, consentimiento y `@SinHtml` | Hoy el rechazo se prueba a nivel de validación, no por HTTP | Media |
 | Refresh token | Solo si más adelante se quiere acortar todavía más la sesión del personal | Baja |
 

@@ -4,8 +4,8 @@ Sistema de gestión de servicios e inventario para el taller mecánico **Taller 
 Este manual explica cómo usar el sistema en el trabajo diario: qué hace cada pantalla, en qué
 orden se usan, qué datos pide cada formulario y qué significa cada mensaje del sistema.
 
-- **Versión del documento:** 2.0
-- **Sistema:** AutoGestión 2.0 (Spring Boot 3 + PostgreSQL 16 + frontend HTML/CSS/JS)
+- **Versión del documento:** 2.3
+- **Sistema:** AutoGestión 2.22.0 (Spring Boot 3 + PostgreSQL 16 + frontend HTML/CSS/JS)
 - **Dirigido a:** recepción, mecánicos, almacén y administración del taller
 - **Documentos relacionados:** [Guía de desarrollo](GUIA_DESARROLLO.md) (técnica),
   [Matriz de permisos](permisos.md) (quién puede qué),
@@ -133,18 +133,27 @@ clientes en pantalla y la sesión abierta permite cobrar y anular.
 
 ## 2. La interfaz del personal
 
+La versión 2.22.0 renovó la interfaz del personal: barra superior fija, menú lateral
+agrupado por dominio con la página activa marcada, tarjetas e indicadores con una sola
+identidad visual y tablas más legibles. Las funciones, los permisos y los datos no cambiaron:
+solo la forma de presentarlos.
+
 ### 2.1 Menú lateral
 
 El menú está agrupado por el momento del trabajo, no por módulo técnico:
 
 | Grupo | Páginas |
 | :-- | :-- |
-| Operación | Dashboard, Recepción, Clientes |
-| Taller | Cotización, Órdenes |
+| Operación | Dashboard, Recepción, Clientes, Panel del recepcionista |
+| Taller | Cotización, Órdenes, Panel del mecánico |
 | Caja | Pago / Entrega |
 | Almacén | Inventario |
-| Gestión | Reportes, Equipo |
+| Gestión | Reportes, Comentarios, Equipo |
 | Ayuda | Tutorial |
+
+El menú se puede plegar con el botón de la esquina superior izquierda; el estado se
+recuerda en el navegador. En pantallas pequeñas se abre como cajón sobre el contenido y se
+cierra tocando fuera o con la tecla **Esc**.
 
 Solo aparecen las páginas que corresponden a tu rol. Que una página no esté en el menú no es un
 error: es una restricción de permisos, y el servidor también la aplica aunque alguien escriba la
@@ -190,7 +199,13 @@ el original del sistema y el claro sirve para pantallas con mucha luz.
 - **Mensajes verdes** confirman una operación guardada; **rojos** explican por qué no se pudo
   guardar. No cierres el formulario sin leer el mensaje: casi siempre indica el campo exacto.
 
-### 2.7 Si aparece "Acceso denegado"
+### 2.7 Navegación con teclado y enlace de salto
+
+La primera tecla **Tab** de cada pantalla muestra **Saltar al contenido**, que lleva el foco
+directamente al área de trabajo sin recorrer el menú. El foco visible (contorno ámbar) indica
+siempre dónde estás, y **Esc** cierra el cajón del menú o el buscador abierto.
+
+### 2.8 Si aparece "Acceso denegado"
 
 Es la pantalla de error 403: entraste con un usuario cuyo rol no puede abrir esa página. Vuelve
 al dashboard con el botón correspondiente o pide al administrador que revise tu rol en

@@ -2,8 +2,6 @@
 
 
 const PORTAL_API = (() => {
-    // Usar siempre el proxy nginx (/api) para respetar CSP y arquitectura consistente
-    // En desarrollo con file:// se usa acceso directo al backend
     const { protocol, hostname } = window.location;
     const sinProxy = protocol === 'file:';
     return sinProxy ? 'http://localhost:8080/api' : '/api';
@@ -27,7 +25,6 @@ async function portalSalir() {
     const token = portalToken();
     if (token) {
         try {
-            // Revocación en el servidor: sube token_version y el token deja de valer.
             await fetch(PORTAL_API + '/portal/logout', {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + token }

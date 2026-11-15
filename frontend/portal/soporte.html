@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=3">
-<script src="/js/portal-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="/css/styles.css?v=20261129">
+<link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
+<script src="/js/portal-ui.js?v=4" defer></script>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap">
@@ -89,7 +92,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Antes de escribir
         </h2>
-        <ul style="margin:0;padding-left:1.1rem;font-size:.84rem;color:var(--pu-txt-2);line-height:1.7;">
+        <ul style="margin:0;padding-left:1.1rem;font-size:.84rem;color:var(--ag-text-mid);line-height:1.7;">
           <li>Revisa la <a href="/portal/ayuda.html">guía de uso</a>: cubre el acceso, el DNI y los errores más comunes.</li>
           <li>Comprueba que la placa sea la registrada a tu nombre.</li>
           <li>Si el problema es un cobro, ten a mano el número de comprobante.</li>
@@ -111,7 +114,7 @@
     <summary>Para el personal del taller</summary>
     <div class="faq-body">
       <p style="margin-top:0;">Los canales salen de la configuración del emisor. Para habilitarlos, define estas variables y reinicia el backend:</p>
-      <ul style="padding-left:1.1rem;font-family:var(--pu-mono);font-size:.76rem;line-height:1.8;">
+      <ul style="padding-left:1.1rem;font-family:var(--ag-font-mono);font-size:.76rem;line-height:1.8;">
         <li><code>APP_EMPRESA_EMAIL</code> — correo de atención (ej. soporte@tudominio.pe)</li>
         <li><code>APP_EMPRESA_WHATSAPP</code> — número con código de país, solo dígitos (ej. 51987654321)</li>
         <li><code>APP_EMPRESA_TELEFONO</code> — teléfono fijo o celular de atención</li>
@@ -129,7 +132,7 @@
   </footer>
 </main>
 
-<script src="/js/portal-api.js?v=3"></script>
+<script src="/js/portal-api.js?v=4"></script>
 <script>
 (function () {
   'use strict';

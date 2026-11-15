@@ -11,23 +11,26 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Autogestión">
   
-  <!-- PWA Manifest -->
+  
   <link rel="manifest" href="/manifest.json">
   
-  <!-- Icons -->
+  
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   
-  <!-- Design System Tokens -->
+  
   <link rel="stylesheet" href="/design-system/tokens.css">
   
-  <!-- Estilos del portal -->
-  <link rel="stylesheet" href="/css/styles.css?v=3">
-  <link rel="stylesheet" href="/css/portal-ui.css?v=3">
   
-  <!-- Theme color para PWA -->
+  <link rel="stylesheet" href="/css/styles.css?v=20261129">
+  <link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
+  
+  
   <meta name="msapplication-TileColor" content="#6366f1">
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body class="pl-page">
   <a class="pu-skip" href="#acceso">Saltar al formulario</a>
@@ -36,7 +39,7 @@
   <aside class="pl-brand" aria-label="Información del portal">
     <div>
       <div class="pl-logo-row">
-        <a class="pu-brand" href="/"><i>AG</i><span>AutoGestión</span></a>
+        <a class="pu-brand" href="/"><svg class="ag-brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="13" fill="#d97706"/><path d="M15 34 24 14 33 34" fill="none" stroke="#0b1120" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 27h8.8" stroke="#0b1120" stroke-width="4.2" stroke-linecap="round"/></svg><span>Auto<b class="ag-brand-acc">Gestión</b></span></a>
         <span class="pl-tag">Portal del cliente</span>
       </div>
 
@@ -279,7 +282,7 @@
   </main>
 </div>
 
-<script src="/js/portal-api.js?v=3"></script>
+<script src="/js/portal-api.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -820,7 +823,7 @@ configurarTipo();
 
 </script>
 
-<!-- Design System & PWA -->
+
 <script type="module" src="/design-system/index.js"></script>
 <script type="module">
   import { initDesignSystem, Toast } from '/design-system/index.js';

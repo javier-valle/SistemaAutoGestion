@@ -10,12 +10,8 @@
     <title>AutoGestion - Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20260920b">
-    <link rel="stylesheet" href="/css/animations.css">
-    <link rel="stylesheet" href="/css/redesign.css">
-    <link rel="stylesheet" href="/css/polish.css?v=20261005">
-    <link rel="stylesheet" href="/css/panels-premium.css?v=20261002">
-    <link rel="stylesheet" href="/css/refresh.css?v=20261029">
+    <link rel="stylesheet" href="/css/styles.css?v=20261129">
+    <link rel="stylesheet" href="/css/admin.css?v=20261129">
     <script>
         (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -186,9 +182,9 @@
         </div>
     </div>
     <div id="themeToggleWrap"></div>
-<script src="/js/api.js?v=20261006"></script>
-<script src="/js/animations.js?v=20261005"></script>
-<script src="/js/ui-kit.js?v=20261005"></script>
+<script src="/js/api.js?v=20261129"></script>
+<script src="/js/animations.js?v=20261129"></script>
+<script src="/js/ui-kit.js?v=20261129"></script>
     <script>
         (function() {
             if (!guardPage('dashboard')) return;
@@ -207,6 +203,9 @@
         
         function animateValue(el, target, isMoney) {
             if (isMoney) { el.textContent = formatCurrency(target); return; }
+            // En una pestaña en segundo plano requestAnimationFrame no corre:
+            // se muestra el valor final en lugar de dejar el indicador en "--".
+            if (document.hidden) { el.textContent = Math.round(target); return; }
             const dur = 800, start = performance.now();
             function tick(now) {
                 const p = Math.min((now - start) / dur, 1);

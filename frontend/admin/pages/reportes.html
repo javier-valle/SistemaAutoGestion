@@ -10,12 +10,8 @@
     <title>AutoGestion - Reportes</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261005">
-    <link rel="stylesheet" href="/css/animations.css?v=20261005">
-    <link rel="stylesheet" href="/css/redesign.css?v=20261005">
-    <link rel="stylesheet" href="/css/polish.css?v=20261005">
-    <link rel="stylesheet" href="/css/panels-premium.css?v=20261002">
-    <link rel="stylesheet" href="/css/refresh.css?v=20261029">
+    <link rel="stylesheet" href="/css/styles.css?v=20261129">
+    <link rel="stylesheet" href="/css/admin.css?v=20261129">
     <script>
         (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -97,9 +93,9 @@
         </div>
     </div>
     <div id="themeToggleWrap"></div>
-    <script src="/js/api.js?v=20261006"></script>
-    <script src="/js/animations.js?v=20261005"></script>
-    <script src="/js/ui-kit.js?v=20261005"></script>
+    <script src="/js/api.js?v=20261129"></script>
+    <script src="/js/animations.js?v=20261129"></script>
+    <script src="/js/ui-kit.js?v=20261129"></script>
     <script src="/js/reportes/api-reportes.js?v=1"></script>
     <script src="/js/reportes/charts.js?v=1"></script>
     <script src="/js/reportes/tablas.js?v=1"></script>
@@ -166,7 +162,8 @@
             const max = Math.max(1, ...values);
             const n = values.length;
             const bw = n ? Math.min(46, (W - pad * 2) / n * 0.6) : 0;
-            let s = `<svg class="ag-chart" viewBox="0 0 ${W} ${H}" role="img">`;
+            const resumen = labels.map((l, i) => `${l}: ${values[i]}`).join('; ');
+            let s = `<svg class="ag-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras. ${esc(resumen)}">`;
             for (let g = 0; g <= 3; g++) {
                 const y = pad + (H - pad * 2) * g / 3;
                 s += `<line x1="${pad}" y1="${y}" x2="${W - 8}" y2="${y}" stroke="var(--ag-border)" stroke-width="1"/>`;
@@ -178,7 +175,10 @@
                 s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${color}"><title>${labels[i]}: ${v}</title></rect>`;
                 if (n <= 14) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - 10).toFixed(1)}" text-anchor="middle" font-size="7">${esc(String(labels[i] || '').slice(0, 14))}</text>`;
             });
-            document.getElementById(el).innerHTML = s + '</svg>';
+            /* Alternativa textual: mismo dato, legible por lector de pantalla y copiable. */
+            const filas = labels.map((l, i) => `<tr><th scope="row">${esc(String(l))}</th><td>${esc(String(values[i]))}</td></tr>`).join('');
+            const tablaDatos = `<table class="ag-sr-only"><caption>Datos del gráfico</caption><thead><tr><th scope="col">Categoría</th><th scope="col">Valor</th></tr></thead><tbody>${filas}</tbody></table>`;
+            document.getElementById(el).innerHTML = s + '</svg>' + tablaDatos;
         }
         function leer(t) { return `<div class="ag-leer"><b>¿Cómo leer este reporte?</b> ${t}</div>`; }
         const TIPOS_MONEDA = /S\/|\(s\/\)|monto|total|ingreso|costo|gasto|precio|venta|utilidad|compra|consumo|valor/i;

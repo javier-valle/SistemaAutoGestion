@@ -7,14 +7,12 @@
   'use strict';
 
   const PushNotifications = {
-    // Estado
     isSupported: false,
     isSubscribed: false,
     subscription: null,
     vapidPublicKey: null,
     swRegistration: null,
 
-    // Elementos DOM
     elements: {
       btnSubscribe: null,
       btnUnsubscribe: null,
@@ -22,11 +20,9 @@
       permissionStatus: null
     },
 
-    // Inicializar
     async init(options = {}) {
       this.vapidPublicKey = options.vapidPublicKey || 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
       
-      // Verificar soporte
       this.isSupported = 'serviceWorker' in navigator && 'PushManager' in window;
       
       if (!this.isSupported) {
@@ -35,7 +31,6 @@
         return false;
       }
 
-      // Esperar a que SW esté listo
       try {
         this.swRegistration = await navigator.serviceWorker.ready;
         console.log('[Push] SW ready');
@@ -45,16 +40,13 @@
         return false;
       }
 
-      // Verificar suscripción actual
       await this.checkSubscription();
       
-      // Configurar UI si hay elementos
       this.bindUIElements();
       
       return true;
     },
 
-    // Verificar suscripción actual
     async checkSubscription() {
       try {
         this.subscription = await this.swRegistration.pushManager.getSubscription();
@@ -66,7 +58,6 @@
       }
     },
 
-    // Bind UI elements
     bindUIElements() {
       this.elements.btnSubscribe = document.getElementById('push-subscribe-btn');
       this.elements.btnUnsubscribe = document.getElementById('push-unsubscribe-btn');
@@ -81,7 +72,6 @@
       }
     },
 
-    // Suscribir a push
     async subscribe() {
       if (!this.isSupported) {
         this.showToast('error', 'No soportado', 'Push notifications no soportado en este navegador');
@@ -93,7 +83,6 @@
         return;
       }
 
-      // Solicitar permiso
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         this.showToast('warning', 'Permiso denegado', 'Se necesita permiso para recibir notificaciones');
@@ -102,16 +91,13 @@
       }
 
       try {
-        // Mostrar loading
         this.setButtonsLoading(true);
 
-        // Suscribir via Service Worker
         const subscription = await this.swRegistration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: this.urlBase64ToUint8Array(this.vapidPublicKey)
         });
 
-        // Enviar suscripción al servidor
         await this.sendSubscriptionToServer(subscription);
 
         this.subscription = subscription;
@@ -128,7 +114,6 @@
       }
     },
 
-    // Desuscribir
     async unsubscribe() {
       if (!this.subscription) {
         this.showToast('info', 'No suscrito', 'No hay suscripción activa');
@@ -140,7 +125,6 @@
 
         await this.subscription.unsubscribe();
         
-        // Notificar al servidor
         await fetch('/api/portal/push/unsubscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -160,7 +144,6 @@
       }
     },
 
-    // Enviar suscripción al servidor
     async sendSubscriptionToServer(subscription) {
       try {
         const response = await fetch('/api/portal/push/subscribe', {
@@ -181,11 +164,9 @@
       }
     },
 
-    // Actualizar UI
     updateUI(state) {
       const { btnSubscribe, btnUnsubscribe, statusText, permissionStatus } = this.elements;
 
-      // Actualizar botones
       if (btnSubscribe) {
         btnSubscribe.style.display = (state === 'subscribed' || state === 'loading') ? 'none' : 'inline-flex';
         btnSubscribe.disabled = state === 'loading' || state === 'subscribed';
@@ -195,7 +176,6 @@
         btnUnsubscribe.disabled = state === 'loading';
       }
 
-      // Actualizar texto de estado
       if (statusText) {
         const texts = {
           unsupported: '❌ Push notifications no soportado',
@@ -209,7 +189,6 @@
         statusText.className = 'push-status-text push-status--' + state;
       }
 
-      // Actualizar estado de permiso
       if (permissionStatus) {
         const permission = Notification.permission;
         const texts = {
@@ -221,7 +200,6 @@
         permissionStatus.className = 'push-permission push-permission--' + permission;
       }
 
-      // Mostrar/ocultar contenedor principal
       const container = document.getElementById('push-notifications-container');
       if (container) {
         container.style.display = this.isSupported ? 'block' : 'none';
@@ -249,7 +227,6 @@
       }
     },
 
-    // Utilidad para convertir VAPID key
     urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - base64String.length % 4) % 4);
       const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -262,20 +239,16 @@
     }
   };
 
-  // Auto-inicializar si hay contenedor
   document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('push-notifications-container');
     if (container) {
-      // VAPID key puede venir de data attribute o config
       const vapidKey = container.dataset.vapidKey || 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
       PushNotifications.init({ vapidPublicKey: vapidKey });
     }
   });
 
-  // Exportar
   window.PushNotifications = PushNotifications;
 
-  // Exportar para módulos
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = PushNotifications;
   }

@@ -43,7 +43,6 @@ async function logout() {
     const token = getToken();
     if (token) {
         try {
-            // Revocación en el servidor: sube token_version y el token deja de valer.
             await fetch(`${API_BASE}/auth/logout`, {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }

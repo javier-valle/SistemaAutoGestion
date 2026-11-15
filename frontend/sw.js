@@ -1,13 +1,13 @@
 /**
  * Service Worker - Autogestión Portal Cliente
  * Estrategia: Cache First para assets estáticos, Network First para API
- * Versión: 1.0.0
+ * Versión: 1.2.0
  */
 
-const CACHE_NAME = 'autogestion-v1.0.0';
-const STATIC_CACHE = 'autogestion-static-v1.0.0';
-const API_CACHE = 'autogestion-api-v1.0.0';
-const OFFLINE_CACHE = 'autogestion-offline-v1.0.0';
+const CACHE_NAME = 'autogestion-v1.3.0';
+const STATIC_CACHE = 'autogestion-static-v1.3.0';
+const API_CACHE = 'autogestion-api-v1.3.0';
+const OFFLINE_CACHE = 'autogestion-offline-v1.3.0';
 
 // VAPID Public Key (generar con: npx web-push generate-vapid-keys)
 const VAPID_PUBLIC_KEY = 'BGTKiwfzm3i4EpxVMo_s1P53vNaZWvn8zuu_REvW4BUp4BcJGZ3_f7KGP2ui58jnjnoCRm2VOI2FjsHlwGfGiYU';
@@ -22,11 +22,7 @@ const STATIC_ASSETS = [
   '/apple-touch-icon.png',
   '/css/styles.css',
   '/css/portal-ui.css',
-  '/css/animations.css',
-  '/css/redesign.css',
-  '/css/refresh.css',
-  '/css/panels-premium.css',
-  '/css/polish.css',
+  '/css/admin.css',
   '/js/api.js',
   '/js/portal-api.js',
   '/js/animations.js',

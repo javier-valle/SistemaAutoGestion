@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/css/styles.css?v=3">
-<link rel="stylesheet" href="/css/portal-ui.css?v=4">
-<script src="/js/portal-ui.js?v=4" defer></script>
+<link rel="stylesheet" href="/css/styles.css?v=20261129">
+<link rel="stylesheet" href="/css/portal-ui.css?v=20261129">
+<script src="/js/portal-ui.js?v=5" defer></script>
+    <script>
+        (function(){var t=localStorage.getItem('ag-theme')||'system';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
+    </script>
 </head>
 <body>
 <main class="ag-wrap" id="contenido">
@@ -42,7 +45,7 @@
     </div>
   </section>
 </main>
-<script src="/js/portal-api.js?v=4"></script>
+<script src="/js/portal-api.js?v=5"></script>
 <script>
 portalGuard();
 
@@ -81,7 +84,7 @@ function formulario(v) {
         '<p class="pu-stars-preview" data-preview aria-hidden="true">☆☆☆☆☆</p>' +
       '</div>' +
       '<div class="pu-field">' +
-        '<label for="' + id + '-com">Comentario <span style="font-weight:400;color:var(--pu-mut);">(opcional)</span></label>' +
+        '<label for="' + id + '-com">Comentario <span style="font-weight:400;color:var(--ag-text-muted);">(opcional)</span></label>' +
         '<textarea id="' + id + '-com" name="comentario" rows="3" maxlength="1000" ' +
           'placeholder="¿Qué podemos mejorar? Cuéntanos del trato, el tiempo o el trabajo."></textarea>' +
       '</div>' +
