@@ -121,7 +121,7 @@ Las rejillas `.ag-grid-*` responden al **ancho del contenedor** (`@container pag
 - **Concepto:** monograma «A» de AutoGestión, en grafito `#0b1120` sobre losa ámbar `#d97706` con esquinas de 13/48 (unos 8 px a tamaño real). Un solo color de marca, sin degradados ni sombras.
 - **Archivos:** `frontend/assets/logo-autogestion.svg` (marca, 48×48) y `frontend/favicon.svg` (misma marca con esquinas algo menores y trazo más grueso para 16 px).
 - **Uso en la app:** SVG en línea (no petición extra) en la barra superior, el menú lateral y el portal: clase `.ag-brand-mark` (28 px; 22 px en el menú, 30 px en la barra, 32 px en el portal).
-- **Wordmark:** «Auto<b>Gestión</b>», con «Gestión» en `--ag-oil-text` (`.ag-brand-acc`). Tipografía Space Grotesk heredada del contenedor.
+- **Wordmark:** «Auto**Gestión**», con «Gestión» en `--ag-oil-text` (`.ag-brand-acc`). Tipografía Space Grotesk heredada del contenedor.
 - **Legibilidad probada a 16, 22, 32 y 64 px** sobre fondo claro y oscuro; el monograma se lee completo a 16 px, que es el tamaño del favicon.
 - **Alternativa descartada:** tuerca hexagonal con check dentro. A 16 px el check cerraba el hueco y se leía como una insignia de verificación genérica.
 

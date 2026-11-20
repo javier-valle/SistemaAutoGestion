@@ -569,8 +569,8 @@ flowchart LR
 Estas tres correcciones salieron de revisar las cinco pruebas de seguridad del proyecto
 (autenticación, autorización, sesiones, validación de entradas e inyección SQL). El informe
 completo, con tablas de veredicto, hallazgos y antes/después, está en
-[`docs/AUDITORIA_SEGURIDAD.md`](docs/AUDITORIA_SEGURIDAD.md) y en
-[`docs/Auditoria_Seguridad_AutoGestion.pdf`](docs/Auditoria_Seguridad_AutoGestion.pdf).
+[`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) y en
+[`docs/Despliegue_AutoGestion.pdf`](docs/Despliegue_AutoGestion.pdf).
 
 | Hueco encontrado | Antes | Ahora |
 |:--|:--|:--|

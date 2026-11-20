@@ -192,7 +192,7 @@ Sigue **sin verificar** la prueba en Safari y Firefox: solo se usó Chromium.
 | `CHANGELOG.md` | Entrada 2.22.0 y fila en la tabla de versiones; se documentan las dos regresiones corregidas y lo que no se verificó. |
 | `docs/GUIA_DESARROLLO.md` | Sección 8 nueva: cómo se organizan los estilos, reglas para tocarlos (tokens, no renombrar HTML, modales, caché y `sw.js`). |
 | `docs/MANUAL_USUARIO.md` | Versión del documento 2.3; menú actualizado con Comentarios y los paneles por rol; nueva sección de navegación con teclado y enlace de salto. |
-| `docs/AUDITORIA_SEGURIDAD.md` | Las pruebas heredadas dejan de figurar como pendientes: se ejecutaron y están en verde. |
+| `docs/DESPLIEGUE.md` | Las pruebas heredadas dejan de figurar como pendientes: se ejecutaron y están en verde. |
 | `docs/README.md` | Tabla sin enlaces muertos, rutas de los informes y proceso real de generación de PDF y Word. |
 | `docs/herramientas/md2pdf.py` | Genera los PDF desde el Markdown con reportlab (portada, encabezado, tablas, código e imágenes). |
 | `docs/herramientas/actualizar_docx.py` | Añade las novedades a los dos `.docx` sin reescribir portada, índice ni imágenes existentes. |

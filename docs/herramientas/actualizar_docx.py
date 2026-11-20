@@ -95,6 +95,53 @@ def tabla_verificacion(doc: docx.Document) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Cifras del expediente
+# ---------------------------------------------------------------------------
+CIFRAS = (
+    ("24 clases de prueba con 98 casos", "36 clases de prueba con 160 casos"),
+    ("Las 24 clases de prueba (98 casos)", "Las 36 clases de prueba (160 casos)"),
+    ("24 clases de prueba con JUnit 5", "36 clases de prueba con JUnit 5"),
+    ("140 pruebas ejecutadas", "160 pruebas ejecutadas"),
+    ("v1.0.0 a v2.22.0", "v1.0.0 a v2.24.0"),
+    ("versión 2.22.0", "versión 2.24.0"),
+)
+
+
+def reemplazar_en(parrafo, viejo: str, nuevo: str) -> bool:
+    """Reemplaza conservando el formato: en el run si cabe, si no, en el primero."""
+    if viejo not in parrafo.text:
+        return False
+    for run in parrafo.runs:
+        if viejo in run.text:
+            run.text = run.text.replace(viejo, nuevo)
+            return True
+    texto = parrafo.text.replace(viejo, nuevo)
+    if not parrafo.runs:
+        return False
+    parrafo.runs[0].text = texto
+    for run in parrafo.runs[1:]:
+        run.text = ""
+    return True
+
+
+def sincronizar_cifras(ruta: str) -> None:
+    """Alinea las cifras del Word con el repositorio: 36 clases, 160 pruebas, 2.24.0."""
+    doc = docx.Document(ruta)
+    parrafos = list(doc.paragraphs)
+    for tabla in doc.tables:
+        for fila in tabla.rows:
+            for celda in fila.cells:
+                parrafos.extend(celda.paragraphs)
+    cambios = 0
+    for parrafo in parrafos:
+        for viejo, nuevo in CIFRAS:
+            if reemplazar_en(parrafo, viejo, nuevo):
+                cambios += 1
+    doc.save(ruta)
+    print(f"{os.path.basename(ruta)}: {cambios} cifras sincronizadas")
+
+
+# ---------------------------------------------------------------------------
 # Manual de usuario
 # ---------------------------------------------------------------------------
 def actualizar_manual() -> None:
@@ -245,3 +292,5 @@ def actualizar_avance() -> None:
 if __name__ == "__main__":
     actualizar_manual()
     actualizar_avance()
+    sincronizar_cifras(MANUAL)
+    sincronizar_cifras(AVANCE)

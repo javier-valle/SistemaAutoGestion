@@ -19,7 +19,7 @@ import sys
 from datetime import date
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm, mm
@@ -29,6 +29,7 @@ from reportlab.platypus import (
     BaseDocTemplate, Frame, Image, KeepTogether, PageBreak, PageTemplate,
     Paragraph, Spacer, Table, TableStyle, XPreformatted,
 )
+from reportlab.platypus.tableofcontents import TableOfContents
 
 # ---------------------------------------------------------------------------
 # Paleta y tipografía
@@ -55,6 +56,13 @@ for regular, bold in (
         FONT, FONT_BOLD = "DocBody", "DocBold"
         break
 
+# Monosespaciada con dibujo de líneas (los árboles de la EDT usan ├── y │).
+for mono in ("C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/lucon.ttf"):
+    if os.path.exists(mono):
+        pdfmetrics.registerFont(TTFont("DocMono", mono))
+        FONT_MONO = "DocMono"
+        break
+
 # Caracteres que las fuentes base no dibujan: se reemplazan por equivalentes.
 # Con una TTF del sistema (Segoe UI/Arial) solo se limpian los emoji; las flechas,
 # comillas tipográficas y guiones largos se conservan tal cual.
@@ -67,6 +75,9 @@ REEMPLAZOS_BASE = {
     "\u2713": "v", "\u2717": "x", "\u2014": " - ", "\u2013": "-",
     "\u2026": "...", "\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'",
 }
+REEMPLAZOS_ARBOL = {
+    "\u251c": "|", "\u2514": "`", "\u2502": "|", "\u2500": "-", "\u251d": "|",
+}
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
 
 
@@ -74,6 +85,8 @@ def limpiar(texto: str) -> str:
     tabla = dict(REEMPLAZOS)
     if FONT == "Helvetica":  # las fuentes base no cubren flechas ni comillas tipográficas
         tabla.update(REEMPLAZOS_BASE)
+    if FONT_MONO == "Courier":  # Courier no dibuja las líneas del árbol
+        tabla.update(REEMPLAZOS_ARBOL)
     for origen, destino in tabla.items():
         texto = texto.replace(origen, destino)
     return EMOJI.sub("", texto)
@@ -83,14 +96,32 @@ def limpiar(texto: str) -> str:
 # Markdown en línea
 # ---------------------------------------------------------------------------
 def inline(texto: str) -> str:
-    """Convierte **negrita**, *cursiva*, `código` y enlaces al marcado de reportlab."""
+    """Convierte **negrita**, *cursiva*, `código` y enlaces al marcado de reportlab.
+
+    El código se aparta antes de aplicar negrita y cursiva: un `*Test` o un
+    `/api/portal/**` dentro de acentos graves no es formato, es texto, y si se
+    procesara dejaría etiquetas mal anidadas que reportlab rechaza.
+    """
     texto = limpiar(texto)
     texto = texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     texto = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", texto)
+
+    codigos: list[str] = []
+
+    def apartar(m) -> str:
+        codigos.append(m.group(1))
+        return f"\x00{len(codigos) - 1}\x00"
+
+    texto = re.sub(r"`([^`]+)`", apartar, texto)
     texto = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", texto)
     texto = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<i>\1</i>", texto)
-    texto = re.sub(r"`([^`]+)`", r'<font face="%s" size="8.5" backColor="#f2f4f7">\1</font>' % FONT_MONO, texto)
-    return texto
+
+    def devolver(m) -> str:
+        contenido = codigos[int(m.group(1))]
+        return ('<font face="%s" size="8.5" backColor="#f2f4f7">%s</font>'
+                % (FONT_MONO, contenido))
+
+    return re.sub(r"\x00(\d+)\x00", devolver, texto)
 
 
 def es_separador_tabla(fila: str) -> bool:
@@ -106,9 +137,221 @@ def celdas(fila: str) -> list[str]:
     return [c.strip() for c in fila.split("|")]
 
 
+def alineacion_de(separadores: list[str]) -> list[str | None]:
+    """Lee los :-- / --: / :--: del separador para alinear cada columna."""
+    valores: list[str | None] = []
+    for separador in separadores:
+        separador = separador.strip()
+        if separador.startswith(":") and separador.endswith(":"):
+            valores.append("CENTER")
+        elif separador.endswith(":"):
+            valores.append("RIGHT")
+        else:
+            valores.append(None)
+    return valores
+
+
+# ---------------------------------------------------------------------------
+# Medidas de tabla: sin esto, un endpoint largo ensancha su columna y la
+# tabla se sale del marco de la página.
+# ---------------------------------------------------------------------------
+ANCHO_UTIL = 17 * cm
+PADDING_CELDA = 10  # 5 pt de relleno a cada lado
+SALTO = "\u2028"  # se convierte en <br/> después del marcado
+
+
+def texto_plano(marcado: str) -> str:
+    """Quita el marcado de reportlab para poder medir el texto real."""
+    plano = re.sub(r"<[^>]+>", "", marcado)
+    return (plano.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            .replace(SALTO, " "))
+
+
+def ancho_de(texto: str, fuente: str, tamano: float) -> float:
+    return pdfmetrics.stringWidth(texto, fuente, tamano)
+
+
+def tramos(celda: str) -> list[tuple[str, str, float]]:
+    """Parte la celda en tramos y dice con qué fuente se dibuja cada uno.
+
+    Lo que va entre acentos graves se imprime en monoespaciada, que mide distinto:
+    si se midiera todo con la fuente del cuerpo, una columna de endpoints se queda
+    corta y el nombre de la prueba se parte por la mitad.
+    """
+    salida: list[tuple[str, str, float]] = []
+    for indice, trozo in enumerate(celda.split("`")):
+        if indice % 2:
+            salida.append((trozo, FONT_MONO, 8.5))
+        else:
+            salida.append((trozo, FONT, 8.4))
+    return salida
+
+
+def puntos_de_corte(token: str) -> list[int]:
+    """Lugares donde un identificador se puede partir sin destruirlo."""
+    cortes = []
+    for posicion in range(len(token) - 1):
+        caracter, siguiente = token[posicion], token[posicion + 1]
+        if caracter in "/-_.":
+            cortes.append(posicion + 1)
+        elif caracter.islower() and siguiente.isupper():  # camelCase
+            cortes.append(posicion + 1)
+    return cortes
+
+
+def partir_token(token: str, disponible: float, fuente: str, tamano: float) -> str:
+    """Parte un token más ancho que su columna, como hace un navegador con una URL."""
+    if disponible <= 0 or ancho_de(token, fuente, tamano) <= disponible:
+        return token
+    limites = [0] + puntos_de_corte(token) + [len(token)]
+    tramos_token = [token[a:b] for a, b in zip(limites, limites[1:]) if a != b]
+    piezas: list[str] = []
+    actual = ""
+    for tramo in tramos_token:
+        if ancho_de(actual + tramo, fuente, tamano) <= disponible:
+            actual += tramo
+            continue
+        if actual:
+            piezas.append(actual)
+            actual = ""
+        if ancho_de(tramo, fuente, tamano) <= disponible:
+            actual = tramo
+            continue
+        for caracter in tramo:  # ni el tramo cabe: se corta por caracteres
+            if actual and ancho_de(actual + caracter, fuente, tamano) > disponible:
+                piezas.append(actual)
+                actual = caracter
+            else:
+                actual += caracter
+    if actual:
+        piezas.append(actual)
+    return SALTO.join(piezas)
+
+
+def envolver(linea: str, ancho: float, fuente: str, tamano: float) -> list[str]:
+    """Envuelve una línea de código que no cabe, sin salirse del marco."""
+    if ancho_de(linea, fuente, tamano) <= ancho:
+        return [linea]
+    salida: list[str] = []
+    actual = ""
+    for palabra in linea.split(" "):
+        candidata = palabra if not actual else actual + " " + palabra
+        if ancho_de(candidata, fuente, tamano) <= ancho:
+            actual = candidata
+            continue
+        if actual:
+            salida.append(actual)
+        if ancho_de(palabra, fuente, tamano) > ancho:
+            piezas = partir_token(palabra, ancho, fuente, tamano).split(SALTO)
+            salida.extend(piezas[:-1])
+            actual = piezas[-1]
+        else:
+            actual = palabra
+    salida.append(actual)
+    return salida
+
+
+def romper_celdas(fila: list[str], anchos: list[float], padding: float) -> list[str]:
+    salida = []
+    for indice, celda in enumerate(fila):
+        disponible = anchos[indice] - padding
+        trozos = []
+        for parte, letra, tamano in tramos(celda):
+            trozos.append(" ".join(partir_token(t, disponible, letra, tamano)
+                                   for t in parte.split(" ")))
+        # los acentos graves son justamente los separadores que se quitaron
+        salida.append("`".join(trozos))
+    return salida
+
+
+def anchos_de_columna(filas: list[list[str]], columnas: int, total: float,
+                      fuente: str, fuente_cab: str, tamano: float,
+                      padding: float) -> list[float]:
+    """Reparte el ancho según el contenido: lo largo recibe más, lo corto no se estira.
+
+    Primero se reserva lo que necesita la palabra más larga de cada columna: así un
+    identificador o un nombre de prueba no se parte por la mitad. Solo si entre todas
+    no caben se reparte a prorrata y el texto se corta donde haga falta.
+    """
+    minimo: list[float] = []
+    natural: list[float] = []
+    for columna in range(columnas):
+        palabras: list[float] = []
+        lineas: list[float] = []
+        for indice, fila in enumerate(filas):
+            ancho_linea = 0.0
+            for trozo, letra, tamano_trozo in tramos(fila[columna]):
+                if indice == 0:
+                    letra = fuente_cab
+                plano = texto_plano(trozo)
+                ancho_linea += ancho_de(plano, letra, tamano_trozo)
+                palabras.extend(ancho_de(p, letra, tamano_trozo) for p in plano.split())
+            lineas.append(ancho_linea)
+        # 3 % de holgura: la negrita del encabezado mide un poco más.
+        minimo.append((max(palabras) if palabras else 0) * 1.03 + padding)
+        natural.append((max(lineas) if lineas else 0) + padding)
+
+    minimo = [max(m, 1.5 * cm) for m in minimo]
+    suma = sum(minimo)
+    if suma >= total:  # no cabe ni lo indispensable: se reparte y se parte el texto
+        factor = total / suma
+        return [m * factor for m in minimo]
+
+    resto = total - suma
+    peso = [max(n - m, 4) for n, m in zip(natural, minimo)]
+    anchos = [m + resto * p / sum(peso) for m, p in zip(minimo, peso)]
+
+    # Una columna no necesita más que su contenido: lo que sobra pasa a las demás.
+    for _ in range(3):
+        holgura = [max(a - n, 0) for a, n in zip(anchos, natural)]
+        if sum(holgura) < 2:
+            break
+        anchos = [a - h for a, h in zip(anchos, holgura)]
+        libre = sum(holgura)
+        peso = [max(n - a, 4) for a, n in zip(anchos, natural)]
+        anchos = [a + libre * p / sum(peso) for a, p in zip(anchos, peso)]
+    return anchos
+
+
 # ---------------------------------------------------------------------------
 # Construcción del documento
 # ---------------------------------------------------------------------------
+class Documento(BaseDocTemplate):
+    """Plantilla que avisa a la tabla de contenido cada vez que pasa por un título."""
+
+    nivel_h2 = 1  # 0 cuando el documento no usa # para sus secciones
+
+    def __init__(self, *args, **kwargs):
+        BaseDocTemplate.__init__(self, *args, **kwargs)
+        self._titulos = 0
+        self._lienzo = None
+        self._nivel_previa = -1
+
+    def afterFlowable(self, flowable):
+        if not isinstance(flowable, Paragraph):
+            return
+        estilo = flowable.style.name
+        if estilo not in ("H1", "H2"):
+            return
+        nivel = 0 if estilo == "H1" else self.nivel_h2
+        texto = flowable.getPlainText()
+        # El índice enlaza a un destino con nombre: se crea aquí, junto con el
+        # marcador del panel lateral. El contorno no admite saltos de nivel
+        # (un documento que empieza en ## no puede abrir en nivel 1).
+        if self._lienzo is not self.canv:  # cada pasada de multiBuild estrena lienzo
+            self._lienzo = self.canv
+            self._nivel_previa = -1
+            self._titulos = 0  # las claves deben ser iguales en cada pasada
+        nivel_contorno = nivel if nivel <= self._nivel_previa + 1 else self._nivel_previa + 1
+        nivel_contorno = max(nivel_contorno, 0)
+        self._nivel_previa = nivel_contorno
+        self._titulos += 1
+        clave = f"titulo-{self._titulos}"
+        self.canv.bookmarkPage(clave)
+        self.canv.addOutlineEntry(texto, clave, level=nivel_contorno, closed=False)
+        self.notify("TOCEntry", (nivel, texto, self.page, clave))
+
+
 def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
     with open(md_path, encoding="utf-8") as fh:
         lineas = fh.read().replace("\r\n", "\n").split("\n")
@@ -171,12 +414,30 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
         Paragraph("Documentacion del sistema", ParagraphStyle(
             "PortadaSub2", parent=cuerpo, fontSize=9.5, textColor=MUTED)),
         Spacer(1, 9 * cm),
-        Paragraph(f"Noviembre 2026 - version 2.23.0", ParagraphStyle(
+        Paragraph(f"Noviembre 2026 - version 2.24.0", ParagraphStyle(
             "PortadaFecha", parent=cuerpo, fontSize=9, textColor=MUTED)),
         PageBreak(),
     ]
 
-    historia: list = list(portada)
+    # --- Índice ------------------------------------------------------------
+    # Si el documento no repite # para sus secciones, los ## son el primer nivel
+    # y no deben aparecer sangrados como si colgaran de algo.
+    varios_h1 = sum(1 for l in lineas if re.match(r"#\s", l)) > 1
+    nivel_h2 = 1 if varios_h1 else 0
+    estilo_toc1 = ParagraphStyle("TOCNivel1", parent=cuerpo, fontName=FONT_BOLD,
+                                 fontSize=9.6, leading=14, textColor=INK)
+    estilo_toc2 = ParagraphStyle("TOCNivel2", parent=cuerpo, fontSize=9.2,
+                                 leading=12.6, leftIndent=14, textColor=INK_SOFT)
+    indice = TableOfContents()
+    indice.levelStyles = [estilo_toc1] if nivel_h2 == 0 else [estilo_toc1, estilo_toc2]
+    indice.dotsMinLevel = 0
+
+    historia: list = list(portada) + [
+        Paragraph("Contenido", ParagraphStyle("TituloIndice", parent=h1, fontSize=17)),
+        Spacer(1, 8),
+        indice,
+        PageBreak(),
+    ]
     i = 0
     primer_h1 = True
     while i < len(lineas):
@@ -204,8 +465,12 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
                 bloque.append(lineas[i])
                 i += 1
             i += 1
+            lineas_codigo: list[str] = []
+            for linea_codigo in limpiar("\n".join(bloque)).split("\n"):
+                lineas_codigo.extend(
+                    envolver(linea_codigo, ANCHO_UTIL - 14, FONT_MONO, 8.2))
             historia.append(XPreformatted(
-                limpiar("\n".join(bloque)).replace("&", "&amp;").replace("<", "&lt;"),
+                "\n".join(lineas_codigo).replace("&", "&amp;").replace("<", "&lt;"),
                 codigo))
             continue
 
@@ -218,19 +483,21 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
             if os.path.exists(ruta):
                 from reportlab.lib.utils import ImageReader
                 ancho_px, alto_px = ImageReader(ruta).getSize()
-                ancho = min(15.5 * cm, ancho_px * 0.35)
+                ancho = min(16.2 * cm, ancho_px * 0.35)
                 alto = ancho * alto_px / ancho_px
                 if alto > 11 * cm:
                     alto = 11 * cm
                     ancho = alto * ancho_px / alto_px
-                historia.append(Spacer(1, 3))
-                historia.append(Image(ruta, width=ancho, height=alto))
+                figura = [Spacer(1, 4), Image(ruta, width=ancho, height=alto)]
+                figura[-1].hAlign = "CENTER"
                 if m.group(1):
-                    historia.append(Paragraph(limpiar(m.group(1)), ParagraphStyle(
+                    figura.append(Paragraph(limpiar(m.group(1)), ParagraphStyle(
                         "PieFoto", parent=cuerpo, fontSize=8, textColor=MUTED,
-                        alignment=1, spaceBefore=3, spaceAfter=10)))
+                        alignment=1, spaceBefore=5, spaceAfter=14)))
                 else:
-                    historia.append(Spacer(1, 8))
+                    figura.append(Spacer(1, 8))
+                # La imagen no se separa de su pie: o caben las dos o pasa la página.
+                historia.append(KeepTogether(figura))
             i += 1
             continue
 
@@ -253,24 +520,34 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
         # Tablas
         if limpia.startswith("|") and i + 1 < len(lineas) and es_separador_tabla(lineas[i + 1]):
             filas = [celdas(limpia)]
+            alineaciones = alineacion_de(celdas(lineas[i + 1]))
             i += 2
             while i < len(lineas) and lineas[i].strip().startswith("|"):
                 filas.append(celdas(lineas[i]))
                 i += 1
-            ancho_total = 17 * cm
             columnas = max(len(f) for f in filas)
-            # Primera columna algo más ancha: los documentos usan "concepto | detalle".
-            if columnas == 2:
-                anchos = [5.6 * cm, ancho_total - 5.6 * cm]
-            else:
-                anchos = [ancho_total / columnas] * columnas
+            filas = [f + [""] * (columnas - len(f)) for f in filas]
+            anchos = anchos_de_columna(filas, columnas, ANCHO_UTIL, FONT, FONT_BOLD,
+                                       8.4, PADDING_CELDA)
+            # La alineación de una celda la decide el párrafo, no la tabla: con
+            # Paragraph dentro de la celda, TableStyle(ALIGN) no tiene efecto.
+            estilos_columna: dict[int, ParagraphStyle] = {}
+            for columna, alineacion in enumerate(alineaciones[:columnas]):
+                if alineacion == "RIGHT":
+                    estilos_columna[columna] = ParagraphStyle(
+                        f"CeldaDer{columna}", parent=celda, alignment=TA_RIGHT)
+                elif alineacion == "CENTER":
+                    estilos_columna[columna] = ParagraphStyle(
+                        f"CeldaCentro{columna}", parent=celda, alignment=TA_CENTER)
             datos = []
             for indice, fila in enumerate(filas):
-                fila = fila + [""] * (columnas - len(fila))
-                estilo = celda_cab if indice == 0 else celda
-                datos.append([Paragraph(inline(c), estilo) for c in fila])
+                partes = romper_celdas(fila, anchos, PADDING_CELDA)
+                datos.append([
+                    Paragraph(inline(c).replace(SALTO, "<br/>"),
+                              celda_cab if indice == 0 else estilos_columna.get(columna, celda))
+                    for columna, c in enumerate(partes)])
             tabla = Table(datos, colWidths=anchos, repeatRows=1, hAlign="LEFT")
-            tabla.setStyle(TableStyle([
+            comandos = [
                 ("BACKGROUND", (0, 0), (-1, 0), NAVY),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -280,7 +557,8 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
                 ("RIGHTPADDING", (0, 0), (-1, -1), 5),
                 ("TOPPADDING", (0, 0), (-1, -1), 4),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ]))
+            ]
+            tabla.setStyle(TableStyle(comandos))
             historia.append(KeepTogether(tabla) if len(filas) <= 12 else tabla)
             historia.append(Spacer(1, 10))
             continue
@@ -334,7 +612,7 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
             canvas.setFillColor(MUTED)
             canvas.setFont(FONT, 7.4)
             canvas.drawString(2 * cm, A4[1] - 1.15 * cm, limpiar(titulo))
-            canvas.drawRightString(A4[0] - 2 * cm, A4[1] - 1.15 * cm, "AutoGestion 2.23.0")
+            canvas.drawRightString(A4[0] - 2 * cm, A4[1] - 1.15 * cm, "AutoGestion 2.24.0")
             canvas.setStrokeColor(RULE)
             canvas.setLineWidth(0.5)
             canvas.line(2 * cm, A4[1] - 1.35 * cm, A4[0] - 2 * cm, A4[1] - 1.35 * cm)
@@ -343,13 +621,15 @@ def construir(md_path: str, pdf_path: str, titulo: str | None = None) -> int:
             canvas.drawCentredString(A4[0] / 2, 1.05 * cm, f"Pagina {doc.page}")
         canvas.restoreState()
 
-    documento = BaseDocTemplate(
+    documento = Documento(
         pdf_path, pagesize=A4, title=limpiar(titulo), author="AutoGestion",
         leftMargin=2 * cm, rightMargin=2 * cm, topMargin=2 * cm, bottomMargin=2 * cm,
     )
+    documento.nivel_h2 = nivel_h2
     marco = Frame(2 * cm, 2 * cm, A4[0] - 4 * cm, A4[1] - 4 * cm, id="cuerpo")
     documento.addPageTemplates([PageTemplate(id="pagina", frames=[marco], onPage=decorar)])
-    documento.build(historia)
+    # Varias pasadas: el índice necesita los números de página definitivos.
+    documento.multiBuild(historia)
     return documento.page
 
 
