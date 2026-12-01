@@ -1,0 +1,11 @@
+# Crontab de AutoGestión — se instala con scripts/instalar-cron.sh
+# Rutas y usuario: ajusta RUTA y las rutas de los logs si el proyecto no vive en /opt/autogestion.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Respaldo diario a las 02:30 (el script rota y guarda copias semanal/mensual).
+30 2 * * * cd /opt/autogestion && bash scripts/backup.sh >> /var/log/autogestion-respaldo.log 2>&1
+
+# Ensayo de restauración el día 1 de cada mes a las 03:30: restaura el último
+# respaldo en una base temporal, cuenta tablas y la elimina. No toca producción.
+30 3 1 * * cd /opt/autogestion && CONFIRMAR=SI bash scripts/restore.sh --ensayo "$(ls -1t backups/diario/autogestion-*.sql.gz | head -1)" >> /var/log/autogestion-restauracion.log 2>&1

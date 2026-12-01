@@ -96,6 +96,8 @@ yarn-error.log
 frontend/dist/
 frontend/build/
 # --- Archivos locales que NO se suben al repositorio ---
+# Respaldos de PostgreSQL generados por scripts/backup.sh
+/backups/
 # Padron Reducido RUC de SUNAT (~394 MB): se descarga y se monta en Docker, no se versiona.
 /padron/
 logs/

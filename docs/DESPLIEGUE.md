@@ -208,8 +208,11 @@ docker compose logs -f backend
 # Detener sin borrar datos
 docker compose down
 
-# Respaldo lógico de la base
-docker compose exec db pg_dump -U autogestion autogestion > respaldo.sql
+# Respaldo verificado, con retención y copias semanal/mensual
+bash scripts/backup.sh
+
+# Ensayo de restauración sobre una base temporal
+CONFIRMAR=SI bash scripts/restore.sh --ensayo backups/diario/<archivo>.sql.gz
 ```
 
 | Tarea | Precaución |
@@ -259,14 +262,14 @@ Script reproducible: `bash docs/herramientas/smoke-despliegue.sh` (solo lectura;
 | Nº | Hueco | Riesgo | Corrección recomendada | Prioridad |
 | :--: | :-- | :-- | :-- | :--: |
 | 1 | Sin HTTPS ni HSTS | Credenciales y tokens viajan en claro si se publica | Proxy con TLS (Caddy/Traefik o Nginx + certbot) y `Strict-Transport-Security` | Alta |
-| 2 | `restart` sin definir en los tres servicios | Tras reiniciar el equipo o caerse un proceso, el sistema queda abajo | `restart: unless-stopped` en `db`, `backend` y `frontend` | Alta |
-| 3 | Sin `healthcheck` en `backend` ni `frontend` | Un backend colgado sigue «Up» y Nginx le sigue enviando tráfico | `healthcheck` contra un endpoint propio y `depends_on` con `service_healthy` | Alta |
+| 2 | `restart` sin definir en los tres servicios | Tras reiniciar el equipo o caerse un proceso, el sistema queda abajo | `restart: unless-stopped` en `db`, `backend` y `frontend` | Alta — **cerrado dic-2026** |
+| 3 | Sin `healthcheck` en `backend` ni `frontend` | Un backend colgado sigue «Up» y Nginx le sigue enviando tráfico | `healthcheck` contra un endpoint propio y `depends_on` con `service_healthy` | Alta — **cerrado dic-2026** |
 | 4 | `/api/actuator/health` responde `401` | No hay forma de monitorizar ni de usar el endpoint para el punto 3 | Permitir `health` en la ruta real (`/api/actuator/health`) o exponer el puerto de gestión aparte | Media |
 | 5 | Contenedores como `root` (backend `uid=0`) y sin `cap_drop` | Un fallo en la aplicación hereda privilegios del contenedor | `USER` no root en el Dockerfile, `cap_drop: [ALL]`, `no-new-privileges` | Media |
-| 6 | Sin límites de memoria/CPU ni rotación de logs (`json-file` sin `max-size`) | Un servicio puede consumir el host o llenar el disco | `mem_limit`, `cpus`, `pids_limit` y `logging: options: max-size/max-file` | Media |
+| 6 | Sin límites de memoria/CPU ni rotación de logs (`json-file` sin `max-size`) | Un servicio puede consumir el host o llenar el disco | `mem_limit`, `cpus`, `pids_limit` y `logging: options: max-size/max-file` | Media — rotación **cerrada dic-2026**; límites pendientes |
 | 7 | Imágenes flotantes (`nginx:alpine`, `eclipse-temurin:21-jre-alpine`, frontend `latest`) | Una reconstrucción trae una versión distinta sin avisar | Fijar etiquetas concretas o digests y actualizarlas a propósito | Media |
 | 8 | Sin escaneo de dependencias, imágenes, SAST ni DAST | Una CVE conocida o un secreto filtrado pasan inadvertidos | Trivy o Dependabot, SpotBugs/Semgrep, gitleaks y ZAP en la tubería | Media |
-| 9 | Respaldo sin restauración probada | Un respaldo que no se restaura no es un respaldo | Ensayo de `pg_dump` → base limpia → `psql` en un entorno aparte | Media |
+| 9 | Respaldo sin restauración probada | Un respaldo que no se restaura no es un respaldo | Ensayo de `pg_dump` → base limpia → `psql` en un entorno aparte | Media — **cerrado dic-2026** (`scripts/restore.sh --ensayo`) |
 | 10 | Pruebas de autorización por objeto solo unitarias | Un `403` que se rompe al cambiar el controlador no se detecta | Pruebas HTTP: mecánico A contra OT de B, cliente contra comprobante ajeno | Baja |
 | 11 | Límite de intentos no verificado en vivo | Un cambio en Nginx o en el backend desactiva la protección en silencio | Prueba automatizada con correo inexistente en un entorno de pruebas | Baja |
 
@@ -284,4 +287,4 @@ Script reproducible: `bash docs/herramientas/smoke-despliegue.sh` (solo lectura;
 | Rotar las credenciales demo antes de cualquier exposición | Están publicadas en el README para pruebas | Alta |
 | Repetir `mvn -B test` antes de cada entrega | Esta máquina no tiene Maven instalado; se usa el contenedor `maven:3.9-eclipse-temurin-21` | Media |
 | Pruebas HTTP de logout, consentimiento y `@SinHtml` | Hoy el rechazo se prueba a nivel de validación, no por HTTP | Media |
-| Copias de seguridad programadas de `pgdata` | El respaldo actual es manual | Media |
+| Respaldo fuera del servidor | El respaldo diario ya es automático, pero vive en el mismo disco | Media |

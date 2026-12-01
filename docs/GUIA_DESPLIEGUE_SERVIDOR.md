@@ -198,45 +198,41 @@ navegador lo recuerda.
 
 ## 7. Respaldo programado
 
-```bash
-sudo mkdir -p /var/backups/autogestion
-sudo crontab -e
-```
-
-Agregar:
-
-```cron
-30 2 * * * docker exec autogestion_db pg_dump -U autogestion -d autogestion | gzip > /var/backups/autogestion/autogestion-$(date +\%F).sql.gz
-0 3 * * 0 find /var/backups/autogestion -name "*.sql.gz" -mtime +14 -delete
-```
-
-Probar la restauración al menos una vez antes de confiar en ella:
+El respaldo y el ensayo de restauración están versionados en `scripts/`:
 
 ```bash
-gunzip -c /var/backups/autogestion/autogestion-2026-11-20.sql.gz \
-  | docker exec -i autogestion_db psql -U autogestion -d autogestion
+cd /opt/autogestion
+sudo bash scripts/instalar-cron.sh     # respaldo 02:30 + ensayo el día 1
+bash scripts/backup.sh                 # ejecución manual inmediata
+```
+
+`scripts/backup.sh` escribe en `backups/diario`, verifica gzip y cabecera, guarda copia
+semanal los domingos, mensual el día 1 y aplica la retención 14/8/12. Para probar la
+restauración sin tocar la base real:
+
+```bash
+CONFIRMAR=SI bash scripts/restore.sh --ensayo "$(ls -1t backups/diario/*.sql.gz | head -1)"
 ```
 
 ## 8. Mejoras recomendadas en el Compose
 
-El archivo actual funciona, pero para producción conviene agregar estas cuatro líneas por
-servicio. No cambian el código, solo el comportamiento del contenedor:
+Tres de estos ajustes ya están aplicados en `docker-compose.yml`; queda fijar los límites de
+recursos para producción:
 
-| Ajuste | Efecto |
-| :-- | :-- |
-| `restart: unless-stopped` | El sistema vuelve solo tras un reinicio del servidor |
-| `healthcheck` en `backend` y `frontend` | Docker detecta el servicio caído |
-| `logging.options.max-size` y `max-file` | Los logs no llenan el disco |
-| `deploy.resources.limits` o `mem_limit` y `cpus` | Un pico no tumba el host |
+| Ajuste | Efecto | Estado |
+| :-- | :-- | :-- |
+| `restart: unless-stopped` | El sistema vuelve solo tras un reinicio del servidor | Aplicado |
+| `healthcheck` en `backend` y `frontend` | Docker detecta el servicio caído | Aplicado |
+| `logging.options.max-size` y `max-file` | Los logs no llenan el disco | Aplicado (10 MB × 3) |
+| `deploy.resources.limits` o `mem_limit` y `cpus` | Un pico no tumba el host | Pendiente |
 
 ## 9. Actualizar una versión
 
 ```bash
 cd /opt/autogestion
 
-# 1. Respaldo
-docker exec autogestion_db pg_dump -U autogestion -d autogestion \
-  | gzip > /var/backups/autogestion/previa-$(date +%F-%H%M).sql.gz
+# 1. Respaldo verificado
+bash scripts/backup.sh
 
 # 2. Código nuevo
 git pull

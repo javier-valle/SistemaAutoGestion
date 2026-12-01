@@ -20,7 +20,7 @@ docker compose up --build      # Postgres + backend + frontend
 docker compose down            # detener (conserva los datos)
 ```
 
-El frontend se sirve con nginx en `http://localhost:8081`; la API queda en
+El frontend se sirve con nginx en `http://localhost:5501`; la API se consume por el mismo origen (`/api`) y solo queda en
 `http://localhost:8080`. Las migraciones de Flyway se aplican solas al arrancar el backend,
 en orden y una sola vez.
 

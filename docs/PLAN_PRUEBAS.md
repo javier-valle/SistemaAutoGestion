@@ -82,8 +82,10 @@ Resultado de la última ejecución completa: **160 pruebas, 0 fallos, 0 errores,
 | `TicketPdfTest` | 8 | PDF del comprobante con QR |
 | `TestSecurityController` | Apoyo | Controlador auxiliar, no es un caso de prueba |
 
-Las clases de seguridad e integración se ejecutan con el ciclo de integración; por eso el
-resumen de la suite unitaria muestra 140 y el total con seguridad llega a 160.
+La última corrida completa quedó registrada en `docs/evidencia/mvn-test-completo.txt` y
+resumida en `docs/evidencia/mvn-test-resumen.txt`: **160 pruebas, 0 fallos, 0 errores,
+0 omitidas**, incluidas `SecurityIT` (8), `ErrorHandlingSecurityTest` (4) y
+`SinHtmlValidatorTest` (5).
 
 ## 5. Casos de prueba del flujo principal
 

@@ -3,6 +3,12 @@ services:
   db:
     build: ./database
     container_name: autogestion_db
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-autogestion}
       POSTGRES_USER: ${POSTGRES_USER:-autogestion}
@@ -20,15 +26,33 @@ services:
   frontend:
     build: ./frontend
     container_name: autogestion_frontend
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       # 5501 por defecto: el 5500 puede estar ocupado por otro servicio del equipo
       - "${FRONTEND_PORT:-5501}:80"
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/offline.html || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   backend:
     build: ./backend
     container_name: autogestion_backend
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "127.0.0.1:8080:8080"   # solo local (depuracion); el navegador entra por Nginx
     environment:
@@ -65,6 +89,14 @@ services:
       APP_EMPRESA_WHATSAPP: ${APP_EMPRESA_WHATSAPP:-}
     volumes:
       - ./padron:/padron:ro   # opcional: deja aquí padron_reducido_ruc.zip descargado de SUNAT
+    healthcheck:
+      # Actuator health verifica también la conexión con PostgreSQL.
+      # start_period amplio: Flyway aplica migraciones al arrancar.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
     depends_on:
       db:
         condition: service_healthy

@@ -106,13 +106,14 @@ Todo lo siguiente se midió sobre el sistema real, no se estimó:
 | Petición sin token | 401 |
 | Petición con token falso | 401 |
 | Login con credenciales válidas | 200 |
-| Actuator (`health`, `info`, `env`, `beans`, `prometheus`) | 401, no expuesto |
+| Actuator (`health`, `info`, `env`, `beans`, `prometheus`) | 401 por Nginx; `health` interno responde 200 en 8080 |
 | CORS desde un origen ajeno | Sin cabecera de permiso |
 | Preflight desde origen ajeno | 403 |
 | JSON mal formado | 400 sin traza de pila |
 | Cuerpo de 12 MB | 413 |
 | Método no permitido | 405 |
-| Suite completa | 160 pruebas, 0 fallos |
+| Suite completa | 160 pruebas, 0 fallos (35 clases con casos + 1 auxiliar) |
+| Respaldo y restauración | Respaldo verificado y ensayo con 29 tablas restauradas |
 | Script de humo | 22 ok, 0 fallos |
 
 ## 6. Lo que no se hizo y por qué
@@ -135,17 +136,16 @@ Es distinto de lo anterior: esto sí conviene resolverlo y se identificó con me
 
 | Deuda | Riesgo | Prioridad |
 | :-- | :-- | :-- |
-| Sin `restart` ni healthcheck en backend y frontend | El sistema no se recupera solo | Alta |
+| Respaldo en el mismo disco | Un fallo del disco se lleva datos y respaldos | Alta |
 | Sin límites de memoria y CPU | Un pico afecta al servidor | Alta |
-| Logs sin rotación | El disco se llena | Alta |
 | Backend corriendo como root | Mayor daño ante una vulnerabilidad | Media |
 | Imágenes con etiqueta flotante | Reconstrucciones no reproducibles | Media |
 | Actuator inaccesible para monitoreo | No se puede vigilar desde fuera | Media |
 | Sin pruebas de interfaz automatizadas | Un cambio puede romper una pantalla | Media |
 | Sin formulario ARCO en el portal | El derecho se ejerce solo por correo | Baja |
 
-Las tres primeras se corrigen con configuración, sin tocar código, y deberían cerrarse antes
-de una puesta en producción real.
+El respaldo fuera del disco y los límites de recursos se corrigen con configuración del
+servidor, sin tocar el código, y deberían cerrarse antes de una puesta en producción real.
 
 ## 8. Lecciones aprendidas
 
@@ -189,7 +189,7 @@ de una puesta en producción real.
 
 | Nº | Recomendación | Plazo sugerido |
 | :--: | :-- | :-- |
-| 1 | Cerrar las tres deudas altas de configuración del despliegue | Antes de publicar |
+| 1 | Mover los respaldos a almacenamiento externo y fijar límites de recursos | Antes de publicar |
 | 2 | Probar con un taller piloto durante cuatro semanas y medir las métricas del Lean Canvas | Después de publicar |
 | 3 | Agregar el formulario de derechos ARCO en el portal | Primer trimestre |
 | 4 | Instalar un monitor externo con alertas | Primer trimestre |
@@ -217,6 +217,8 @@ de una puesta en producción real.
 | `permisos.md` | Matriz de permisos por rol |
 | `politicas-README.md` | Marco legal de datos personales |
 | `INFORME_FINAL.md` | Este documento |
+| `INFORME_PRUEBAS_SEGURIDAD.md` | Herramientas, controles, hallazgos y su estado |
+| `AutoGestion_Presentacion_Final.pptx` | Presentación de 15 minutos, con demo en vivo y guion cronometrado |
 
 Los anexos gráficos y las capturas están en `docs/evidencia/` y `docs/assets/capturas/`.
 

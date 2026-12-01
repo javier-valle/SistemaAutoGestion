@@ -20,6 +20,7 @@ Lo nuevo arriba, lo viejo abajo. Sin humo: lo pendiente se marca ⏳.
 
 | Version | Fecha | Lo destacado |
 | :-- | :-- | :-- |
+| [2.25.0](#-2250---2026-12-01) | 2026-12-01 | 🛡️ Endurecimiento de Compose (restart, healthchecks, rotación de logs) · respaldo y restauración automatizados con cron · informe de pruebas de seguridad · evidencia de 160 pruebas regenerada |
 | [2.24.0](#-2240---2026-11-16) | 2026-11-16 | 🧱 Un solo sistema de diseño: tokens `--ag-*` únicos · AA en ambos temas · KPI 4/2/1 según el ancho real · tablero con arrastrar y soltar accesible · gráficos con tabla alternativa · [guía del sistema](docs/GUIA_SISTEMA_DISENO.md) |
 | [2.23.1](#-2231---2026-11-15) | 2026-11-15 | 🎨 Recepción ya no aplasta el formulario · una sola paleta en todo el sistema (panel, portal, botones y 403) · buscadores sin recorte · portal del cliente revisado con sesión real |
 | [2.23.0](#-2230---2026-11-15) | 2026-11-15 | ✅ Validación en ejecución: 12 migraciones desde base vacía · 160 pruebas en verde · 3 defectos corregidos (404/405 como 500, `api.js` sin Nginx, indicadores en `--`) |
@@ -53,6 +54,18 @@ Lo nuevo arriba, lo viejo abajo. Sin humo: lo pendiente se marca ⏳.
 | [1.0.0](#-100---2026-09-14) | 2026-09-14 | 🐛 Correccion de errores fundacionales (DTOs, pagos, cache) |
 
 <img src="./readme-assets/divider.svg" width="100%" height="6" alt="" />
+
+## 🛡️ 2.25.0 — 2026-12-01
+
+### Operación verificable y seguridad documentada
+
+- **Compose endurecido.** `restart: unless-stopped` en db/backend/frontend, healthcheck del backend contra `/actuator/health` (con `start_period` de 90 s) y del frontend contra `/offline.html`, y rotación de logs `json-file` de 10 MB × 3 por servicio.
+- **Respaldo y restauración automatizados.** `scripts/backup.sh` (pg_dump verificado, copias semanal/mensual y retención 14/8/12), `scripts/restore.sh` (real y `--ensayo` sobre `autogestion_ensayo`) y `scripts/crontab.autogestion` + `instalar-cron.sh`.
+- **Verificación del 2026-12-01.** 3 contenedores healthy, 22 comprobaciones de humo en verde, respaldo de 14 KB y ensayo de restauración con 29 tablas, 7 clientes y 19 OT.
+- **Evidencia al día.** `docs/evidencia/mvn-test-completo.txt` y `mvn-test-resumen.txt` regenerados con 160 pruebas y las clases de seguridad incluidas.
+- **Documentación.** Nuevo `docs/INFORME_PRUEBAS_SEGURIDAD.md` (herramientas, controles, hallazgos y estado), diagrama de arquitectura con cifras reales, corrección del puerto 5501 y de los estados de monitoreo y mantenimiento.
+- **Presentación interactiva.** 18 diapositivas visibles para 15 minutos, con guion cronometrado en las notas (suma 15:00) + 16 ocultas de ampliación: un clic en una captura o diagrama lo abre a pantalla completa, otro clic vuelve y la transición es fade.
+- **No verificado:** restauración sobre producción real (solo ensayo), rotación efectiva al llegar a 10 MB y clic real en modo presentación (se validaron los hipervínculos y el render, no la interacción).
 
 ## 🧱 2.24.0 — 2026-11-16
 

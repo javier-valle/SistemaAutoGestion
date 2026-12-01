@@ -30,14 +30,14 @@ reales de la sesión de verificación, no una suposición:
 | Aspecto | Estado medido | Consecuencia |
 | :-- | :-- | :-- |
 | Healthcheck de `db` | Configurado con `pg_isready` | El backend espera a la base antes de arrancar |
-| Healthcheck de `backend` | No existe | Docker no sabe si la API está viva |
-| Healthcheck de `frontend` | No existe | Nginx puede estar caído y el contenedor sigue "arriba" |
-| Reinicio automático | `restart=no` en los tres servicios | Un reinicio del servidor deja el sistema abajo |
+| Healthcheck de `backend` | Configurado contra `/actuator/health` | Docker reinicia el servicio si deja de responder |
+| Healthcheck de `frontend` | Configurado contra `/offline.html` | Nginx caído se detecta y se reinicia |
+| Reinicio automático | `restart=unless-stopped` en los tres servicios | El sistema vuelve solo tras reiniciar el servidor |
 | Límite de memoria | `mem=0` (sin límite) | Un pico puede consumir toda la memoria del host |
 | Límite de CPU | `nanoCpus=0` (sin límite) | Una consulta pesada puede acaparar el procesador |
-| Rotación de logs | `json-file` sin `max-size` | Los logs crecen hasta llenar el disco |
+| Rotación de logs | `json-file` con `max-size=10m` y `max-file=3` | Cada servicio conserva como máximo 30 MB de log |
 | Usuario del backend | Proceso corriendo como `uid=0` | Un fallo en la aplicación corre con privilegios de root |
-| Actuator | `health`, `info`, `env`, `beans`, `prometheus` responden 401 | No hay endpoint de salud usable para monitorear |
+| Actuator | Directo en 8080, `health` responde 200; por Nginx, `/api/actuator/health` responde 401 | El health sirve para el chequeo interno, no aún para un monitor externo |
 | HSTS | Ausente (el ambiente local es HTTP) | Se activa al publicar con TLS |
 
 Estos huecos están registrados además en la sección 12 del informe de
@@ -83,7 +83,8 @@ Estos huecos están registrados además en la sección 12 del informe de
 | Cada mañana | Encargado del taller | Revisa que el respaldo de ayer exista | 1 min |
 | Cada lunes | Responsable técnico | Revisa espacio en disco, reinicios y logs de error de la semana | 15 min |
 | Cada mes | Responsable técnico | Revisa crecimiento de la base, alertas de stock y bloqueos por límite | 30 min |
-| Cada trimestre | Responsable técnico | Prueba una restauración de respaldo en un entorno aparte | 1 hora |
+| Cada mes | Responsable técnico | Revisa el ensayo de restauración que ejecuta el cron el día 1 | 10 min |
+| Cada trimestre | Responsable técnico | Restauración completa en un entorno aparte | 1 hora |
 
 ## 6. Alertas y escalamiento
 
@@ -103,16 +104,15 @@ se puede conectar a un servicio de monitoreo externo.
 | Pendiente | Por qué importa | Esfuerzo |
 | :-- | :-- | :-- |
 | Exponer un endpoint de salud sin autenticación, restringido por IP | Hoy Actuator responde 401 y ningún monitor externo puede leerlo | Bajo |
-| Agregar healthcheck a `backend` y `frontend` en Compose | Docker podría reiniciar el servicio caído | Bajo |
-| Poner `restart: unless-stopped` | El sistema vuelve solo tras un reinicio del servidor | Bajo |
+| Healthchecks y reinicio automático | **Implementados en diciembre de 2026** (ver `PLAN_MANTENIMIENTO.md` §3.3) | Hecho |
 | Limitar memoria y CPU por servicio | Evita que un pico tumbe el host | Bajo |
-| Configurar rotación de logs (`max-size`, `max-file`) | Evita llenar el disco | Bajo |
 | Ejecutar el contenedor del backend con usuario sin privilegios | Reduce el daño de una vulnerabilidad | Medio |
 | Activar HSTS y TLS | Requisito para producción real | Medio |
 | Instalar un monitor externo con alertas | Detecta caídas sin que nadie mire | Medio |
 
-Los cuatro primeros son cambios de configuración de una línea cada uno y no alteran el
-código; se recomiendan antes de la puesta en producción.
+Los healthchecks, el reinicio automático y la rotación de logs ya están aplicados en
+`docker-compose.yml`. Quedan los límites de recursos, el usuario sin privilegios y el
+monitor externo con alertas.
 
 ## 8. Indicadores de negocio que también se vigilan
 

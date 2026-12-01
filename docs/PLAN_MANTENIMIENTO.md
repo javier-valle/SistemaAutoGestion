@@ -71,18 +71,15 @@ se editan nunca: si una quedó mal, se corrige con otra.
 
 ### 3.2 Respaldo y restauración
 
-Respaldo lógico diario, comprimido, fuera del volumen de datos:
+Respaldo lógico diario, comprimido, fuera del volumen de datos y automatizado con
+`scripts/backup.sh`:
 
 ```bash
-docker exec autogestion_db pg_dump -U autogestion -d autogestion \
-  | gzip > /var/backups/autogestion-$(date +%F).sql.gz
-```
+# Respaldo diario: comprime, verifica gzip y cabecera, y aplica retención
+bash scripts/backup.sh
 
-Restauración en un entorno aparte:
-
-```bash
-gunzip -c /var/backups/autogestion-2026-11-20.sql.gz \
-  | docker exec -i autogestion_db psql -U autogestion -d autogestion
+# Ensayo de restauración en una base temporal (no toca producción)
+CONFIRMAR=SI bash scripts/restore.sh --ensayo "$(ls -1t backups/diario/*.sql.gz | head -1)"
 ```
 
 Reglas del respaldo:
@@ -90,11 +87,24 @@ Reglas del respaldo:
 - Se conservan los últimos 14 diarios, 8 semanales y 12 mensuales.
 - El respaldo se guarda en otra máquina o en almacenamiento externo; un respaldo en el mismo
   disco no protege de la falla del disco.
-- La restauración se prueba cada trimestre. Un respaldo que nunca se restauró no es un
-  respaldo: es una esperanza.
+- La restauración se prueba cada mes: el cron del día 1 ejecuta el ensayo sobre una base
+  temporal. Un respaldo que nunca se restauró no es un respaldo: es una esperanza.
 - El respaldo incluye la base, no el código: el código vive en Git y se puede reconstruir.
 
-### 3.3 Gestión de dependencias
+### 3.3 Automatización implementada
+
+| Pieza | Qué hace | Cómo se usa |
+| :-- | :-- | :-- |
+| `scripts/backup.sh` | `pg_dump` comprimido, verificación de gzip y cabecera, copia semanal los domingos, mensual el día 1 y retención 14/8/12 | `bash scripts/backup.sh` (cron lo ejecuta a las 02:30) |
+| `scripts/restore.sh` | Restaura un respaldo, verifica tablas y conteos, y detiene/levanta el backend | `CONFIRMAR=SI bash scripts/restore.sh <archivo>` |
+| `scripts/restore.sh --ensayo` | Restaura en `autogestion_ensayo`, cuenta tablas y la elimina; no toca producción | `CONFIRMAR=SI bash scripts/restore.sh --ensayo <archivo>` |
+| `scripts/crontab.autogestion` | Respaldo diario a las 02:30 y ensayo de restauración el día 1 a las 03:30 | `bash scripts/instalar-cron.sh` |
+| `docs/herramientas/smoke-despliegue.sh` | 22 comprobaciones de humo sobre el stack | `bash docs/herramientas/smoke-despliegue.sh` |
+
+Verificación del 2026-12-01: respaldo de 14 KB, restauración de ensayo con 29 tablas,
+7 clientes, 19 órdenes y 16 comprobantes, y script de humo en 22 ok.
+
+### 3.4 Gestión de dependencias
 
 | Componente | Origen | Cómo se actualiza |
 | :-- | :-- | :-- |
@@ -179,6 +189,8 @@ es que cada actividad tenga un nombre asignado, no que existan tres cargos.
 | 2026-11 | Preventivo | Verificación del despliegue con script de humo | 2.24.0 | 22 ok, 0 fallos |
 | 2026-11 | Preventivo | Suite completa de pruebas | 2.24.0 | 160 en verde |
 | 2026-11 | Correctivo | Revisión de los cinco controles de seguridad | 2.24.0 | Sin hallazgos altos abiertos |
+| 2026-12 | Preventivo | Respaldo automatizado y ensayo de restauración | 2.25.0 | 29 tablas restauradas en la base de ensayo |
+| 2026-12 | Preventivo | Endurecimiento de Compose: restart, healthchecks y rotación de logs | 2.25.0 | 3 contenedores healthy; 30 MB máximo por log |
 
 Las filas siguientes se agregan a medida que ocurren. Un registro vacío no significa que no
 haya pasado nada: significa que nadie lo anotó.
@@ -187,9 +199,8 @@ haya pasado nada: significa que nadie lo anotó.
 
 | Deuda | Riesgo | Prioridad |
 | :-- | :-- | :-- |
-| Sin healthcheck ni reinicio automático en Compose | El sistema no se recupera solo | Alta |
+| Respaldo en el mismo disco | Un fallo del disco se lleva datos y respaldos | Alta |
 | Sin límites de memoria y CPU | Un pico afecta al host | Alta |
-| Logs sin rotación | El disco se llena | Alta |
 | Backend corriendo como root | Mayor daño ante una vulnerabilidad | Media |
 | Imágenes con etiqueta flotante | Una reconstrucción cambia versiones sin control | Media |
 | Actuator inaccesible para monitoreo | No se puede vigilar desde fuera | Media |

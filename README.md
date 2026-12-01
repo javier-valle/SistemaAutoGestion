@@ -23,7 +23,7 @@ Interfaz de estilo industrial (acero, aceite, señalización), modo oscuro y ani
 > **Arranque en 30 segundos:** `cp .env.example .env && docker compose up --build` → abre http://localhost:5501/ (cliente) o http://localhost:5501/admin/ (personal).
 
 > [!NOTE]
-> **Estado verificado (15-11-2026):** el stack completo se levantó con Docker y PostgreSQL 16; Flyway aplicó las 12 migraciones desde una base vacía, `mvn -B test` en contenedor dio **160 pruebas / 0 fallos** y se probaron los cuatro roles, los permisos por rol, las exportaciones PDF/Excel y el portal público contra datos reales. El detalle está en la sección 8 de [`docs/AUDITORIA_INTEGRAL_2026-11.md`](docs/AUDITORIA_INTEGRAL_2026-11.md).
+> **Estado verificado (01-12-2026):** el stack completo se levantó con Docker y PostgreSQL 16; Flyway aplicó las 12 migraciones desde una base vacía, `mvn -B test` en contenedor dio **160 pruebas / 0 fallos** y se probaron los cuatro roles, los permisos por rol, las exportaciones PDF/Excel y el portal público contra datos reales. Además, Compose ya tiene `restart`, healthchecks y rotación de logs, y el respaldo/restauración está automatizado con `scripts/`. El detalle está en [`docs/PLAN_MONITOREO.md`](docs/PLAN_MONITOREO.md) y [`docs/PLAN_MANTENIMIENTO.md`](docs/PLAN_MANTENIMIENTO.md).
 
 ![](readme-assets/divider.svg)
 
@@ -99,7 +99,7 @@ SistemaAutoGestion/
 │       │   ├── config/            (Security, JWT, CORS, DataInitializer, EmpresaProperties)
 │       │   ├── entity/            (26 entidades JPA y 13 enums de dominio)
 │       │   ├── repository/        (25 repositorios Spring Data)
-│       │   ├── service/           (26 servicios con lógica de negocio)
+│       │   ├── service/           (20 servicios @Service y 4 componentes de apoyo)
 │       │   ├── controller/        (21 controladores REST)
 │       │   ├── dto/               (56 request/response DTOs)
 │       │   └── util/              (AppTime, DocumentoValidator, Like, NumeroALetras, Rangos,
@@ -108,6 +108,7 @@ SistemaAutoGestion/
 │                                     ..., V9 solicitud de cotización, V10 cotización vigente única)
 ├── database/
 │   └── Dockerfile                 (imagen Postgres 16; el esquema lo versiona Flyway)
+├── scripts/                       (backup.sh, restore.sh, crontab.autogestion, instalar-cron.sh)
 └── frontend/
     ├── Dockerfile
 
@@ -242,6 +243,17 @@ java -jar backend/target/autogestion-backend-1.0.0.jar
 
 > [!NOTE]
 > `target/` está en `.gitignore`: el JAR es un producto de la compilación, no una fuente, y no se sube al repositorio. Borrarlo no rompe nada — se regenera con el comando de arriba.
+
+### Paso 6 — Respaldo y restauración (opcional)
+
+```bash
+bash scripts/backup.sh                        # respaldo diario verificado + retención
+CONFIRMAR=SI bash scripts/restore.sh --ensayo "$(ls -1t backups/diario/*.sql.gz | head -1)"
+```
+
+El respaldo diario y el ensayo mensual de restauración se programan con
+`bash scripts/instalar-cron.sh`. El detalle está en
+[`docs/PLAN_MANTENIMIENTO.md`](docs/PLAN_MANTENIMIENTO.md).
 
 ![](readme-assets/divider.svg)
 
@@ -806,7 +818,7 @@ Cierra la otra aplicación que usa ese puerto o cambia el puerto en `docker-comp
 ```yaml
 backend:
   ports:
-    - "8081:8080"
+        - "8082:8080"
 ```
 
 </details>

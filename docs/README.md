@@ -20,6 +20,7 @@ integrador. Las capturas, diagramas y registros que lo respaldan están en `evid
 | [GUIA_DESPLIEGUE_SERVIDOR.md](GUIA_DESPLIEGUE_SERVIDOR.md) | Pasos para publicar en un servidor real: Docker, dominio, TLS, respaldos y actualización | Operación |
 | [PLAN_MONITOREO.md](PLAN_MONITOREO.md) | Métricas, umbrales, rutina diaria y estado medido del monitoreo actual | Operación |
 | [PLAN_MANTENIMIENTO.md](PLAN_MANTENIMIENTO.md) | Mantenimiento correctivo, preventivo y evolutivo, calendario, respaldos y deuda técnica | Operación |
+| [INFORME_PRUEBAS_SEGURIDAD.md](INFORME_PRUEBAS_SEGURIDAD.md) | Herramientas de seguridad, controles probados, hallazgos y estado de cada observación | Pruebas y auditoría |
 | [AUDITORIA_INTEGRAL_2026-11.md](AUDITORIA_INTEGRAL_2026-11.md) | Auditoría integral de noviembre: arquitectura, deuda técnica, correcciones aplicadas, verificación y pendientes | Desarrollo y auditoría |
 | [permisos.md](permisos.md) | Matriz de permisos por rol y dónde se aplican | Desarrollo y auditoría |
 | [politicas-README.md](politicas-README.md) | Marco legal de datos personales y estado técnico | Administración del taller |
@@ -27,7 +28,7 @@ integrador. Las capturas, diagramas y registros que lo respaldan están en `evid
 
 ## PDF del expediente
 
-Los diecisiete documentos tienen su versión PDF, generada desde el Markdown. Todas incluyen
+Los dieciocho documentos tienen su versión PDF, generada desde el Markdown. Todas incluyen
 portada, índice con números de página, marcadores en el panel lateral del lector y las figuras
 del expediente.
 
@@ -47,6 +48,7 @@ del expediente.
 | [Guia_Despliegue_Servidor_AutoGestion.pdf](Guia_Despliegue_Servidor_AutoGestion.pdf) | `GUIA_DESPLIEGUE_SERVIDOR.md` | 7 |
 | [Plan_Monitoreo_AutoGestion.pdf](Plan_Monitoreo_AutoGestion.pdf) | `PLAN_MONITOREO.md` | 7 |
 | [Plan_Mantenimiento_AutoGestion.pdf](Plan_Mantenimiento_AutoGestion.pdf) | `PLAN_MANTENIMIENTO.md` | 8 |
+| [Informe_Pruebas_Seguridad_AutoGestion.pdf](Informe_Pruebas_Seguridad_AutoGestion.pdf) | `INFORME_PRUEBAS_SEGURIDAD.md` | 8 |
 | [Auditoria_Integral_AutoGestion.pdf](Auditoria_Integral_AutoGestion.pdf) | `AUDITORIA_INTEGRAL_2026-11.md` | 8 |
 | [Informe_Final_AutoGestion.pdf](Informe_Final_AutoGestion.pdf) | `INFORME_FINAL.md` | 10 |
 | [Permisos_AutoGestion.pdf](Permisos_AutoGestion.pdf) | `permisos.md` | 4 |
@@ -74,6 +76,7 @@ DESPLIEGUE.md Despliegue_AutoGestion.pdf
 GUIA_DESPLIEGUE_SERVIDOR.md Guia_Despliegue_Servidor_AutoGestion.pdf
 PLAN_MONITOREO.md Plan_Monitoreo_AutoGestion.pdf
 PLAN_MANTENIMIENTO.md Plan_Mantenimiento_AutoGestion.pdf
+INFORME_PRUEBAS_SEGURIDAD.md Informe_Pruebas_Seguridad_AutoGestion.pdf
 AUDITORIA_INTEGRAL_2026-11.md Auditoria_Integral_AutoGestion.pdf
 INFORME_FINAL.md Informe_Final_AutoGestion.pdf
 permisos.md Permisos_AutoGestion.pdf
@@ -99,9 +102,28 @@ Qué hace el generador:
 
 Los `.docx` se actualizan con `python-docx` mediante
 `docs/herramientas/actualizar_docx.py`, que añade las novedades al final del documento,
-mantiene las imágenes ya incluidas y sincroniza las cifras (36 clases de prueba, 160 pruebas,
-versión 2.24.0). El Markdown es la fuente; si cambia un dato, se cambia ahí y se regeneran las
-versiones. Las capturas que usa el manual están en `assets/capturas/`.
+mantiene las imágenes ya incluidas y sincroniza las cifras (36 archivos de prueba, 160 casos).
+El Markdown es la fuente; si cambia un dato, se cambia ahí y se regeneran las versiones. Las capturas que usa el manual están en `assets/capturas/`.
+
+## Presentación de sustentación
+
+[AutoGestion_Presentacion_Final.pptx](AutoGestion_Presentacion_Final.pptx) reúne las 18
+diapositivas visibles de la exposición de 15 minutos: contexto, alternativas, alcance,
+arquitectura, modelo de datos, flujo, roles, ventanas del sistema, pruebas, seguridad,
+despliegue, monitoreo, mantenimiento, pendientes y demostración en vivo. Cada diapositiva
+lleva en sus notas el tiempo objetivo y el guion del expositor, sumando 15:00 exactos.
+Incluye 16 diapositivas ocultas de ampliación: al hacer clic en un diagrama o captura se abre
+a pantalla completa y otro clic vuelve a la diapositiva. En el editor aparecen 34; las ocultas
+están marcadas y se saltan al avanzar. Funciona en modo presentación, sin macros.
+
+## Mantenimiento automatizado
+
+| Script | Para qué |
+| :-- | :-- |
+| `scripts/backup.sh` | `pg_dump` comprimido y verificado, copias semanal/mensual y retención 14/8/12 |
+| `scripts/restore.sh` | Restauración real o ensayo en `autogestion_ensayo` con verificación de tablas |
+| `scripts/crontab.autogestion` | Respaldo diario 02:30 y ensayo de restauración el día 1 |
+| `scripts/instalar-cron.sh` | Instala el crontab en el servidor |
 
 ## Pruebas de humo del despliegue
 
@@ -115,7 +137,7 @@ bash docs/herramientas/smoke-despliegue.sh
 
 ## Evidencia del informe
 
-`docs/evidencia/` guarda las capturas y los registros que respaldan el Avance de Proyecto
-Final 3: Javadoc, salida de la suite de pruebas, diagramas (modelo de datos, arquitectura,
+`docs/evidencia/` guarda las capturas y los registros que respaldan el Proyecto Final:
+Javadoc, salida de la suite de pruebas, diagramas (modelo de datos, arquitectura,
 cronograma, flujo del proceso), capturas de pantalla y evidencia del repositorio en GitHub.
 Se versiona en Git a propósito: es parte del entregable, no material temporal.
