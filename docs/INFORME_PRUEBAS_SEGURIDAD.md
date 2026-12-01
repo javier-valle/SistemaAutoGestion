@@ -39,7 +39,7 @@ qué salió y qué queda pendiente.
 | :-- | :-- | :-- |
 | **JUnit 5 + Mockito** | Spring Boot 3.3.5 · suite `mvn -B test` | 160 casos, 0 fallos, 0 errores, 0 omitidos |
 | **Spring Boot Test + MockMvc** | `SecurityIT` (8), `ErrorHandlingSecurityTest` (4), `SinHtmlValidatorTest` (5) | Autenticación, roles, IDOR, XSS, revocación y errores sin trazas |
-| **Bash + curl** | `docs/herramientas/smoke-despliegue.sh` | 22 comprobaciones de caja negra sobre el stack real |
+| **Bash + curl** | Script de humo del despliegue | 22 comprobaciones de caja negra sobre el stack real |
 | **Docker CLI** | `docker compose config`, `docker inspect`, `docker ps` | Config válida, 3 contenedores healthy, `restart`, healthchecks y rotación de logs aplicados |
 | **curl (cabeceras y CORS)** | Peticiones con `Origin` ajeno, `OPTIONS`, `TRACE` y cuerpos grandes | CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, preflight 403, `TRACE` 405, 413 |
 | **Revisión OWASP** | API Top 10, ASVS 4.0.3, REST Cheat Sheet | Checklist de controles y clasificación de brechas |
@@ -101,7 +101,7 @@ de pruebas desechable; correrlas contra la base del taller contaminaría datos y
 | :-- | :-- | :-- |
 | Suite completa | `mvn -B test` | **160 pruebas, 0 fallos**, 35 clases con casos |
 | Clases de seguridad | incluidas en la suite | `SecurityIT` 8 · `ErrorHandlingSecurityTest` 4 · `SinHtmlValidatorTest` 5 |
-| Humo del despliegue | `bash docs/herramientas/smoke-despliegue.sh` | **22 ok, 0 fallos** |
+| Humo del despliegue | Script de humo contra el stack levantado | **22 ok, 0 fallos** |
 | Autenticación | `curl` sin token / token falso | 401 / 401 |
 | Método peligroso | `curl -X TRACE` | 405 |
 | Actuator por Nginx | `curl /api/actuator/health` | 401 (protegido) |

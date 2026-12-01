@@ -194,8 +194,6 @@ Sigue **sin verificar** la prueba en Safari y Firefox: solo se usó Chromium.
 | `docs/MANUAL_USUARIO.md` | Versión del documento 2.3; menú actualizado con Comentarios y los paneles por rol; nueva sección de navegación con teclado y enlace de salto. |
 | `docs/DESPLIEGUE.md` | Las pruebas heredadas dejan de figurar como pendientes: se ejecutaron y están en verde. |
 | `docs/README.md` | Tabla sin enlaces muertos, rutas de los informes y proceso real de generación de PDF y Word. |
-| `docs/herramientas/md2pdf.py` | Genera los PDF desde el Markdown con reportlab (portada, encabezado, tablas, código e imágenes). |
-| `docs/herramientas/actualizar_docx.py` | Añade las novedades a los dos `.docx` sin reescribir portada, índice ni imágenes existentes. |
 
 Los tres PDF se regeneraron desde su fuente: `Manual_Usuario_AutoGestion.pdf`
 (26 páginas, 8 imágenes), `Auditoria_Seguridad_AutoGestion.pdf` (7 páginas) y

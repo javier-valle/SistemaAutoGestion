@@ -133,11 +133,8 @@ que el servidor escucha en el 8080.
 
 ### 5.1 Verificación con el script de humo
 
-```bash
-bash docs/herramientas/smoke-despliegue.sh
-```
-
-Debe terminar con 22 comprobaciones correctas y código de salida 0.
+El humo se ejecuta contra el stack levantado y debe terminar con 22 comprobaciones
+correctas y código de salida 0.
 
 ## 6. Publicar con dominio y TLS
 
@@ -241,7 +238,7 @@ git pull
 docker compose up -d --build
 
 # 4. Verificar
-bash docs/herramientas/smoke-despliegue.sh
+docker compose ps        # 3 contenedores healthy
 docker compose logs --tail=50 backend
 ```
 

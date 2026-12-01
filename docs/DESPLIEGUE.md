@@ -255,7 +255,7 @@ Además de las pruebas de negocio, se contrastó el despliegue con las listas ha
 | Validación de `docker-compose.yml` | Errores de sintaxis o claves mal puestas | `docker compose config --quiet` sin errores |
 | Orden de arranque | Backend antes que la base | `db` con `healthcheck` y `condition: service_healthy` |
 
-Script reproducible: `bash docs/herramientas/smoke-despliegue.sh` (solo lectura; sale con código 1 si algo falla).
+Script reproducible: el humo del despliegue (solo lectura; sale con código 1 si algo falla).
 
 ### 12.1 Huecos encontrados
 

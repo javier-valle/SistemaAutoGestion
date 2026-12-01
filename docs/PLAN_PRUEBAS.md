@@ -36,7 +36,7 @@ cinco controles de seguridad que, si fallan, exponen datos de clientes.
 | Integración | Varias capas juntas: controlador, servicio y repositorio con contexto de Spring | Spring Boot Test | Clases que terminan en `IT` o `Test` de paquete raíz |
 | Seguridad | Que el endpoint rechace lo que debe rechazar | MockMvc y pruebas de filtro | `security/` y `*SecurityTest` |
 | Esquema | Que las migraciones Flyway creen el esquema esperado | `SchemaSmokeTest` | Paquete raíz |
-| Humo del despliegue | Que el sistema arriba responda y no exponga de más | Script bash con curl | `docs/herramientas/smoke-despliegue.sh` |
+| Humo del despliegue | Que el sistema arriba responda y no exponga de más | Script bash con curl | Se ejecuta contra el stack levantado; no se versiona |
 | Manual | Que el flujo completo se pueda recorrer con las credenciales demo | Guion de sesión | Este documento, sección 8 |
 
 ## 4. Inventario de la suite
@@ -142,11 +142,7 @@ Hallazgos abiertos y su tratamiento están en la sección 9 del informe de
 
 ## 7. Prueba de humo del despliegue
 
-```bash
-bash docs/herramientas/smoke-despliegue.sh
-```
-
-22 comprobaciones de solo lectura sobre el stack levantado: disponibilidad de los tres
+Se corre contra el stack levantado: 22 comprobaciones de solo lectura sobre el stack levantado: disponibilidad de los tres
 servicios, cabeceras de seguridad, autenticación, exposición de Actuator, CORS y límites de
 tamaño. Devuelve código 1 si algo falla, para poder usarlo en una rutina automática.
 

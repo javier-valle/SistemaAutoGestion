@@ -99,7 +99,7 @@ Reglas del respaldo:
 | `scripts/restore.sh` | Restaura un respaldo, verifica tablas y conteos, y detiene/levanta el backend | `CONFIRMAR=SI bash scripts/restore.sh <archivo>` |
 | `scripts/restore.sh --ensayo` | Restaura en `autogestion_ensayo`, cuenta tablas y la elimina; no toca producción | `CONFIRMAR=SI bash scripts/restore.sh --ensayo <archivo>` |
 | `scripts/crontab.autogestion` | Respaldo diario a las 02:30 y ensayo de restauración el día 1 a las 03:30 | `bash scripts/instalar-cron.sh` |
-| `docs/herramientas/smoke-despliegue.sh` | 22 comprobaciones de humo sobre el stack | `bash docs/herramientas/smoke-despliegue.sh` |
+| Humo del despliegue | 22 comprobaciones de solo lectura sobre el stack | Se ejecuta contra el entorno en marcha; no se versiona |
 
 Verificación del 2026-12-01: respaldo de 14 KB, restauración de ensayo con 29 tablas,
 7 clientes, 19 órdenes y 16 comprobantes, y script de humo en 22 ok.

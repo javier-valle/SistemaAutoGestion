@@ -56,54 +56,12 @@ del expediente.
 
 ## Cómo se generan los PDF y los Word
 
-Los PDF se generan desde su Markdown con `docs/herramientas/md2pdf.py` (reportlab), el mismo
-que usa el proyecto para no depender de Word ni de LibreOffice. Para rehacer todo el
-expediente de una vez:
-
-```bash
-cd docs
-while read -r md pdf; do python herramientas/md2pdf.py "$md" "$pdf"; done <<'EOF'
-LEAN_CANVAS.md Lean_Canvas_AutoGestion.pdf
-PROJECT_CHARTER.md Project_Charter_AutoGestion.pdf
-EDT_WBS.md EDT_WBS_AutoGestion.pdf
-REQUERIMIENTOS.md Requerimientos_AutoGestion.pdf
-PROTOTIPOS_UX.md Prototipos_UX_AutoGestion.pdf
-GUIA_DESARROLLO.md Guia_Desarrollo_AutoGestion.pdf
-GUIA_SISTEMA_DISENO.md Guia_Sistema_Diseno_AutoGestion.pdf
-MANUAL_USUARIO.md Manual_Usuario_AutoGestion.pdf
-PLAN_PRUEBAS.md Plan_Pruebas_AutoGestion.pdf
-DESPLIEGUE.md Despliegue_AutoGestion.pdf
-GUIA_DESPLIEGUE_SERVIDOR.md Guia_Despliegue_Servidor_AutoGestion.pdf
-PLAN_MONITOREO.md Plan_Monitoreo_AutoGestion.pdf
-PLAN_MANTENIMIENTO.md Plan_Mantenimiento_AutoGestion.pdf
-INFORME_PRUEBAS_SEGURIDAD.md Informe_Pruebas_Seguridad_AutoGestion.pdf
-AUDITORIA_INTEGRAL_2026-11.md Auditoria_Integral_AutoGestion.pdf
-INFORME_FINAL.md Informe_Final_AutoGestion.pdf
-permisos.md Permisos_AutoGestion.pdf
-politicas-README.md Politicas_Datos_AutoGestion.pdf
-EOF
-```
-
-Un solo documento:
-
-```bash
-python docs/herramientas/md2pdf.py docs/PLAN_PRUEBAS.md docs/Plan_Pruebas_AutoGestion.pdf
-```
-
-Qué hace el generador:
-
-- Arma el índice con los `#` y `##`, con los números de página definitivos y marcadores en el
-  lector. Si el documento no repite `#`, los `##` son el primer nivel.
-- Ajusta el ancho de cada columna al contenido, parte los identificadores largos por sus
-  separadores (`/`, `-`, `_`, `.`) y respeta la alineación que marca el Markdown (`--:`,
-  `:--:`), de modo que ninguna tabla se sale del marco.
-- Inserta las figuras con `![pie](ruta.png)` relativa al Markdown y no las separa de su pie
-  de foto.
-
-Los `.docx` se actualizan con `python-docx` mediante
-`docs/herramientas/actualizar_docx.py`, que añade las novedades al final del documento,
-mantiene las imágenes ya incluidas y sincroniza las cifras (36 archivos de prueba, 160 casos).
-El Markdown es la fuente; si cambia un dato, se cambia ahí y se regeneran las versiones. Las capturas que usa el manual están en `assets/capturas/`.
+Los PDF se generan desde su Markdown con reportlab, un `.pdf` por cada `.md` de esta carpeta:
+el índice sale de los títulos, las tablas se ajustan al marco y las figuras conservan su pie.
+El Markdown es la fuente; si cambia un dato, se cambia ahí y se regenera su versión.
+Los `.docx` se actualizan con `python-docx` añadiendo las novedades al final del documento,
+sin reescribir portada, índice ni imágenes, y sincronizando las cifras (36 archivos de prueba,
+160 casos). Las capturas que usa el manual están en `assets/capturas/`.
 
 ## Presentación de sustentación
 
@@ -127,13 +85,9 @@ están marcadas y se saltan al avanzar. Funciona en modo presentación, sin macr
 
 ## Pruebas de humo del despliegue
 
-Con el stack levantado (`docker compose up -d`), este script comprueba disponibilidad,
+Con el stack levantado (`docker compose up -d`), el humo comprueba disponibilidad,
 cabeceras de seguridad, autenticación, exposición de Actuator, CORS y límites de tamaño.
-Solo lee y devuelve código 1 si algo falla:
-
-```bash
-bash docs/herramientas/smoke-despliegue.sh
-```
+Son 22 comprobaciones de solo lectura y devuelve código 1 si algo falla.
 
 ## Evidencia del informe
 
